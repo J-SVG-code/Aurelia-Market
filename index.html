@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta id="meta-description" name="description" content="Aurelia Market — Marketplace multitienda de lujo con catálogo en vivo, múltiples monedas, pagos online y coordinación directa." />
   <title>Aurelia Market — Marketplace de Lujo y Tiendas Independientes</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -57,9 +58,17 @@
         <span class="hidden lg:inline text-[11px] text-zinc-500">Cada vendedor gestiona su tienda de forma privada con su correo.</span>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" id="btn-toggle-currency" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-semibold transition" title="Ver precios en USD o Bolívares">
-          💱 Ver en: <span id="currency-mode-label">USD ($)</span>
-        </button>
+        <select id="select-lang" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold outline-none cursor-pointer" title="Idioma / Language">
+          <option value="es">🌐 ES</option>
+          <option value="en">🌐 EN</option>
+        </select>
+        <select id="select-currency" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-semibold outline-none cursor-pointer" title="Moneda / Currency">
+          <option value="USD">💱 USD ($)</option>
+          <option value="BS">💱 Bs. (BCV)</option>
+          <option value="EUR">💱 EUR (€)</option>
+          <option value="COP">💱 COP ($)</option>
+          <option value="MXN">💱 MXN ($)</option>
+        </select>
         <button type="button" id="btn-view-market" class="px-3 py-1.5 rounded-lg font-semibold transition bg-amber-500 text-zinc-950">
           🛍️ Explorar
         </button>
@@ -349,8 +358,11 @@
         <button type="button" data-owner-tab="promos" class="owner-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800">
           🎟️ Cupones de Descuento
         </button>
+        <button type="button" data-owner-tab="analytics" class="owner-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800">
+          📊 Analítica y Clientes
+        </button>
         <button type="button" data-owner-tab="settings" class="owner-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800">
-          🏪 Logo, Pagos y Tasa Bs.
+          🏪 Tienda, Envíos y Nube
         </button>
       </div>
 
@@ -398,6 +410,12 @@
               <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Stock</label>
               <input type="number" id="prod-stock" min="0" value="5" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
             </div>
+          </div>
+
+          <!-- TALLAS / MEDIDAS -->
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tallas o medidas (separadas por coma)</label>
+            <input type="text" id="prod-sizes" placeholder="Ej: Única, 40mm, 42mm  o  S, M, L" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
           </div>
 
           <!-- COLORES DISPONIBLES -->
@@ -462,9 +480,18 @@
 
         <!-- LISTA DE PRODUCTOS DEL DUEÑO -->
         <div class="lg:col-span-7 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-extrabold text-white">Tus Productos Publicados</h3>
-            <span class="text-[11px] text-zinc-400">Control rápido de stock y visibilidad</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">Catálogo de tu Tienda</h3>
+              <span class="text-[11px] text-zinc-400">Edita stock, pausa o importa productos masivamente</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-download-csv-template" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300">Plantilla CSV</button>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-bold text-amber-300 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar CSV
+                <input type="file" id="import-csv-file" accept=".csv,text/csv" class="hidden" />
+              </label>
+            </div>
           </div>
           <div id="owner-products-list" class="space-y-3"></div>
         </div>
@@ -508,8 +535,47 @@
         </div>
       </div>
 
-      <!-- TAB 4: CONFIGURACIÓN DEL NEGOCIO -->
-      <div id="owner-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- TAB 4: ANALÍTICA Y CLIENTES FRECUENTES -->
+      <div id="owner-tab-analytics" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 font-medium">Vistas a tu Tienda</p>
+            <p id="ana-store-views" class="text-2xl font-extrabold text-white mt-1">0</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 font-medium">Vistas de Productos</p>
+            <p id="ana-prod-views" class="text-2xl font-extrabold text-amber-300 mt-1">0</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 font-medium">Clics al Carrito</p>
+            <p id="ana-cart-clicks" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 font-medium">Tasa de Conversión</p>
+            <p id="ana-conv-rate" class="text-2xl font-extrabold text-emerald-400 mt-1">0%</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4 text-amber-400"></i> Productos Más Vistos
+            </h3>
+            <div id="ana-top-products" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Clientes Frecuentes (CRM)
+            </h3>
+            <p class="text-[11px] text-zinc-400">Escríbeles directo por WhatsApp para avisar reposiciones o promociones VIP.</p>
+            <div id="ana-crm-customers" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CONFIGURACIÓN DE TIENDA, ENVÍOS Y NUBE -->
+      <div id="owner-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <form id="store-settings-form" class="glass-panel rounded-2xl p-5 space-y-4">
           <h3 class="text-sm font-extrabold text-white">🎨 Logo, Pagos y Tasa</h3>
 
@@ -549,6 +615,22 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Costo de envío ($ USD)</label>
+              <input type="number" id="set-shipping-fee" step="0.01" min="0" placeholder="5.00" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Envío gratis desde ($ USD)</label>
+              <input type="number" id="set-free-shipping-min" step="0.01" min="0" placeholder="120.00" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Link de pago online (Stripe, PayPal o Mercado Pago)</label>
+            <input type="url" id="set-online-pay-url" placeholder="https://buy.stripe.com/... o https://paypal.me/..." class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+
           <div class="space-y-2">
             <label class="block text-[11px] font-semibold text-zinc-400">Métodos de pago que aceptas</label>
             <div id="set-payments-checks" class="grid grid-cols-2 gap-2 text-xs text-zinc-200">
@@ -556,6 +638,8 @@
               <label class="flex items-center gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer"><input type="checkbox" value="Efectivo $" class="accent-amber-400" /> Efectivo $</label>
               <label class="flex items-center gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer"><input type="checkbox" value="Binance / USDT" class="accent-amber-400" /> Binance / USDT</label>
               <label class="flex items-center gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer"><input type="checkbox" value="Zelle" class="accent-amber-400" /> Zelle</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer"><input type="checkbox" value="Tarjeta / Stripe" class="accent-amber-400" /> Tarjeta / Stripe</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer"><input type="checkbox" value="PayPal" class="accent-amber-400" /> PayPal</label>
             </div>
           </div>
 
@@ -574,6 +658,16 @@
           <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-copy-link-settings" class="flex-1 py-2.5 px-3 rounded-xl gold-gradient text-zinc-950 font-extrabold text-xs">Copiar Enlace</button>
             <button type="button" id="btn-export-json" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs border border-zinc-700">Respaldar JSON</button>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-800 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-400"></i> Conexión Nube (Supabase Ready)
+            </h4>
+            <p class="text-[11px] text-zinc-400">Guarda aquí las credenciales públicas de tu proyecto Supabase cuando estés listo para sincronizar en la nube.</p>
+            <input type="url" id="set-supabase-url" placeholder="https://tu-proyecto.supabase.co" class="w-full p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white outline-none focus:border-amber-400" />
+            <input type="text" id="set-supabase-key" placeholder="Supabase Anon Public Key" class="w-full p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white outline-none focus:border-amber-400" />
+            <button type="button" id="btn-save-cloud-config" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold text-xs border border-zinc-700">Guardar Credenciales Nube</button>
           </div>
         </div>
       </div>
@@ -599,13 +693,17 @@
             <span id="detail-rating-avg" class="text-amber-300 font-bold">5.0 ★</span>
           </div>
           <div id="detail-reviews-list" class="space-y-1.5 max-h-28 overflow-y-auto text-[11px] text-zinc-300"></div>
-          <form id="detail-review-form" class="flex gap-1.5 pt-1">
+          <form id="detail-review-form" class="flex flex-wrap gap-1.5 pt-1">
             <select id="review-stars" class="px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-[11px] text-amber-300 outline-none">
               <option value="5">5★</option>
               <option value="4">4★</option>
               <option value="3">3★</option>
             </select>
-            <input type="text" id="review-comment" required placeholder="Deja tu opinión de esta pieza..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-[11px] text-white outline-none" />
+            <input type="text" id="review-comment" required placeholder="Deja tu opinión..." class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-[11px] text-white outline-none focus:border-amber-400" />
+            <label class="px-2 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] cursor-pointer flex items-center gap-1" title="Adjuntar foto real">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-amber-400"></i>
+              <input type="file" id="review-photo-file" accept="image/*" class="hidden" />
+            </label>
             <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Enviar</button>
           </form>
         </div>
@@ -644,10 +742,19 @@
           </div>
           <p id="detail-desc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed"></p>
 
+          <!-- TALLAS / MEDIDAS DISPONIBLES -->
+          <div id="detail-sizes-section" class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-zinc-300" data-i18n="size_label">Talla / Medida:</span>
+              <span id="detail-selected-size-label" class="font-bold text-amber-300">Única</span>
+            </div>
+            <div id="detail-sizes-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <!-- COLORES DISPONIBLES -->
           <div class="space-y-2 pt-1">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-zinc-300">Color disponible:</span>
+              <span class="font-semibold text-zinc-300" data-i18n="color_label">Color disponible:</span>
               <span id="detail-selected-color-label" class="font-bold text-amber-300">Selecciona un color</span>
             </div>
             <div id="detail-colors-list" class="flex flex-wrap gap-2"></div>
@@ -698,8 +805,39 @@
 
       <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-      <!-- FORMULARIO DE PEDIDO (SIN DÍA NI HORA + CUPÓN) -->
-      <form id="checkout-form" class="p-4 border-t border-zinc-800 bg-zinc-950/70 space-y-3">
+      <!-- UPSELL / COMPLEMENTA TU COMPRA -->
+      <div id="cart-upsell-box" class="hidden px-4 py-2.5 border-t border-zinc-800/80 bg-zinc-900/40 space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-300">✨ Completa tu compra</p>
+        <div id="cart-upsell-list" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- FORMULARIO DE PEDIDO (ENVÍO, PAGO Y CUPÓN) -->
+      <form id="checkout-form" class="p-4 border-t border-zinc-800 bg-zinc-950/70 space-y-2.5">
+        <!-- BARRA ENVÍO GRATIS -->
+        <div id="cart-shipping-banner" class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="cart-shipping-msg">Calculando envío...</span>
+            <span id="cart-shipping-cost" class="font-bold text-amber-300">$0.00</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div id="cart-shipping-bar" class="h-full gold-gradient transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- MODO DE ENTREGA Y PAGO -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="cart-delivery-mode" class="p-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-amber-400">
+            <option value="delivery">🚚 Envío a domicilio</option>
+            <option value="pickup">🏪 Retiro en tienda ($0)</option>
+          </select>
+          <select id="cart-payment-method" class="p-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-amber-400">
+            <option value="WhatsApp / Acordar">💬 WhatsApp / Acordar</option>
+            <option value="Pago Móvil">📱 Pago Móvil</option>
+            <option value="Zelle / Binance">💵 Zelle / Binance</option>
+            <option value="Pago Online (Tarjeta/PayPal)">💳 Tarjeta / PayPal</option>
+          </select>
+        </div>
+
         <!-- CUPÓN -->
         <div class="flex gap-1.5">
           <input type="text" id="cart-coupon-input" placeholder="¿Tienes un cupón? (ej. VIP10)" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
@@ -707,7 +845,7 @@
         </div>
 
         <div class="flex items-center justify-between text-sm font-bold">
-          <span class="text-zinc-300">Total a pagar:</span>
+          <span class="text-zinc-300" data-i18n="total_label">Total a pagar:</span>
           <div class="text-right">
             <span id="cart-discount-badge" class="hidden text-[11px] text-emerald-400 block font-semibold"></span>
             <span id="cart-total-val" class="text-xl gold-text font-extrabold">$0.00</span>
@@ -739,6 +877,9 @@
         <p id="order-success-code" class="text-xs text-emerald-300 font-mono"></p>
         <p class="text-xs text-zinc-300">Envía el resumen por WhatsApp al negocio para coordinar el día y hora de entrega:</p>
         <div id="order-wa-buttons" class="space-y-2"></div>
+        <button type="button" id="btn-print-last-receipt" class="w-full py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs text-amber-300 font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Descargar / Imprimir Recibo PDF
+        </button>
         <button type="button" id="btn-new-order" class="w-full py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300 font-semibold">Seguir explorando</button>
       </div>
     </div>
@@ -773,6 +914,9 @@
             slogan: 'Relojes de alta gama y cadenas 18k en Caraballeda',
             whatsapp: '584120000001',
             bcvRate: 52.5,
+            shippingFee: 5,
+            freeShippingMin: 120,
+            onlinePayUrl: '',
             payments: ['Pago Móvil', 'Efectivo $', 'Binance / USDT', 'Zelle'],
             coupons: [{ code: 'VIP10', percent: 10 }],
             logoUrl: ''
@@ -796,6 +940,7 @@
             id: 'p1',
             storeId: 'store_aurelia',
             name: 'Reloj Cronógrafo Bicromático 18k',
+            sizes: ['40mm', '42mm'],
             category: 'Relojes',
             badge: 'Más Vendido',
             price: 185,
@@ -816,6 +961,7 @@
             id: 'p2',
             storeId: 'store_aurelia',
             name: 'Cadena Cubana Oro Laminado 18k (12mm)',
+            sizes: ['50cm', '55cm', '60cm'],
             category: 'Cadenas',
             badge: 'Edición Limitada',
             price: 140,
@@ -836,6 +982,7 @@
             id: 'p3',
             storeId: 'store_vertice',
             name: 'Lentes Aviador Polarizados Gold',
+            sizes: ['Estándar'],
             category: 'Lentes',
             badge: 'Nuevo',
             price: 65,
@@ -856,6 +1003,7 @@
             id: 'p4',
             storeId: 'store_vertice',
             name: 'Set Pulsera Tennis & Anillo Sello',
+            sizes: ['17cm', '19cm'],
             category: 'Joyas',
             badge: 'Oferta',
             price: 110,
@@ -885,7 +1033,48 @@
       let selectedCategory = 'Todos';
       let filterOffersOnly = false;
       let filterFavsOnly = false;
-      let displayCurrencyMode = 'USD'; // 'USD' | 'BS'
+      let displayCurrencyMode = 'USD'; // 'USD' | 'BS' | 'EUR' | 'COP' | 'MXN'
+      let currentLang = 'es'; // 'es' | 'en'
+      let selectedDetailSize = 'Única';
+      let draftReviewPhoto = '';
+      let lastCreatedOrders = [];
+      let trackingOrderIdFilter = null;
+
+      const CURRENCY_RATES = { USD: 1, EUR: 0.92, COP: 4150, MXN: 20.1 };
+      const I18N = {
+        es: {
+          mode_market: 'Marketplace Público',
+          mode_owner: 'Panel del Dueño',
+          btn_explore: '🛍️ Explorar',
+          btn_seller: '🔐 Soy Vendedor',
+          btn_orders: 'Mis Pedidos',
+          btn_cart: 'Carrito',
+          hero_badge_market: 'Vitrina Multitienda',
+          hero_title_market: 'Descubre piezas únicas de <span class="gold-text">los mejores negocios</span>',
+          hero_desc_market: 'Explora fotos y videos reales de todas las tiendas, elige tu talla y color favorito, y coordina tu entrega o paga en línea.',
+          add_cart: 'Agregar al carrito',
+          total_label: 'Total a pagar:',
+          size_label: 'Talla / Medida:',
+          color_label: 'Color disponible:',
+          search_ph: 'Buscar relojes, cadenas, tiendas...'
+        },
+        en: {
+          mode_market: 'Public Marketplace',
+          mode_owner: 'Seller Dashboard',
+          btn_explore: '🛍️ Explore',
+          btn_seller: '🔐 Seller Login',
+          btn_orders: 'My Orders',
+          btn_cart: 'Cart',
+          hero_badge_market: 'Multi-Store Showcase',
+          hero_title_market: 'Discover unique pieces from <span class="gold-text">top independent stores</span>',
+          hero_desc_market: 'Explore real photos and videos from every store, pick your size and color, and check out via WhatsApp or online payment.',
+          add_cart: 'Add to cart',
+          total_label: 'Total to pay:',
+          size_label: 'Size / Measure:',
+          color_label: 'Available color:',
+          search_ph: 'Search watches, chains, stores...'
+        }
+      };
       let searchQuery = '';
       let sortBy = 'featured';
       let cart = [];
@@ -919,23 +1108,36 @@
                 products: parsed.products,
                 orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                 favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-                session: parsed.session || { ownerStoreId: null }
+                session: parsed.session || { ownerStoreId: null },
+                analytics: parsed.analytics && typeof parsed.analytics === 'object' ? parsed.analytics : {},
+                cloudConfig: parsed.cloudConfig && typeof parsed.cloudConfig === 'object' ? parsed.cloudConfig : { url: '', anonKey: '' }
               };
             }
           }
         } catch (_) {}
 
+        if (!state.analytics || typeof state.analytics !== 'object') {
+          state.analytics = {};
+        }
+        if (!state.cloudConfig || typeof state.cloudConfig !== 'object') {
+          state.cloudConfig = { url: '', anonKey: '' };
+        }
         try {
+          const params = new URLSearchParams(window.location.search || '');
           const hash = window.location.hash || '';
-          if (hash.startsWith('#tienda=')) {
-            const val = hash.slice(8);
-            const bySlug = state.stores.find(s => s.slug === val || s.id === val);
+          const storeParam = params.get('tienda') || (hash.startsWith('#tienda=') ? hash.slice(8) : '');
+          const orderParam = params.get('pedido') || (hash.startsWith('#pedido=') ? hash.slice(8) : '');
+          if (storeParam) {
+            const bySlug = state.stores.find(s => s.slug === storeParam || s.id === storeParam);
             if (bySlug) {
               activeStoreId = bySlug.id;
               isReadOnlyClientLink = true;
             }
           } else if (hash === '#catalogo') {
             isReadOnlyClientLink = true;
+          }
+          if (orderParam) {
+            trackingOrderIdFilter = orderParam;
           }
         } catch (_) {}
         return state;
@@ -978,7 +1180,55 @@
           const bs = num * rate;
           return `Bs. ${bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
+        if (displayCurrencyMode === 'EUR') {
+          return `€${(num * CURRENCY_RATES.EUR).toFixed(2)}`;
+        }
+        if (displayCurrencyMode === 'COP') {
+          return `COP $${Math.round(num * CURRENCY_RATES.COP).toLocaleString('es-CO')}`;
+        }
+        if (displayCurrencyMode === 'MXN') {
+          return `MXN $${(num * CURRENCY_RATES.MXN).toFixed(2)}`;
+        }
         return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function trackEvent(storeId, metric, productId = null) {
+        if (!storeId) return;
+        if (!appState.analytics) appState.analytics = {};
+        if (!appState.analytics[storeId]) {
+          appState.analytics[storeId] = { storeViews: 0, productViews: 0, addToCartClicks: 0, byProduct: {} };
+        }
+        const st = appState.analytics[storeId];
+        if (metric === 'storeView') st.storeViews = (st.storeViews || 0) + 1;
+        if (metric === 'productView') {
+          st.productViews = (st.productViews || 0) + 1;
+          if (productId) {
+            if (!st.byProduct) st.byProduct = {};
+            st.byProduct[productId] = (st.byProduct[productId] || 0) + 1;
+          }
+        }
+        if (metric === 'addToCart') st.addToCartClicks = (st.addToCartClicks || 0) + 1;
+        saveState();
+      }
+
+      function applyLanguage() {
+        const t = I18N[currentLang] || I18N.es;
+        document.documentElement.lang = currentLang;
+        const mLabel = document.getElementById('current-mode-label');
+        if (mLabel) mLabel.textContent = currentView === 'owner' ? t.mode_owner : t.mode_market;
+        const bMarket = document.getElementById('btn-view-market');
+        if (bMarket) bMarket.textContent = t.btn_explore;
+        const bOwner = document.getElementById('btn-view-owner');
+        if (bOwner) bOwner.textContent = t.btn_seller;
+        const sInput = document.getElementById('store-search-input');
+        if (sInput) sInput.placeholder = t.search_ph;
+        const detBtn = document.getElementById('detail-add-cart');
+        if (detBtn) detBtn.innerHTML = `<i data-lucide="shopping-bag" class="w-4 h-4"></i> ${t.add_cart}`;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (t[k]) el.textContent = t[k];
+        });
+        refreshIcons();
       }
 
       function renderLogoInto(el, store, fallbackLetter = 'A') {
@@ -1121,6 +1371,15 @@
           : appState.products.filter(p => p.active !== false)).length;
         document.getElementById('hero-product-count').textContent = `${count} ${count === 1 ? 'pieza' : 'piezas'}`;
         document.getElementById('fav-count-badge').textContent = appState.favorites.length;
+        document.title = activeStore
+          ? `${activeStore.name} — Aurelia Market`
+          : 'Aurelia Market — Marketplace de Lujo y Tiendas Independientes';
+        const metaDesc = document.getElementById('meta-description');
+        if (metaDesc) {
+          metaDesc.setAttribute('content', activeStore
+            ? `${activeStore.name}: ${activeStore.slogan || 'Catálogo oficial en Aurelia Market'}`
+            : 'Aurelia Market — Marketplace multitienda de lujo con catálogo en vivo, múltiples monedas, pagos online y coordinación directa.');
+        }
         refreshIcons();
       }
 
@@ -1259,8 +1518,12 @@
         activeDetailProduct = prod;
         activeDetailMediaIdx = 0;
         detailQty = 1;
+        trackEvent(prod.storeId, 'productView', prod.id);
         const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : [{ name: 'Único', hex: '#d4af37' }];
+        const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
         selectedDetailColor = colors[0];
+        selectedDetailSize = sizes[0];
+        renderDetailSizes(sizes);
 
         renderLogoInto(document.getElementById('detail-store-logo'), store);
         document.getElementById('detail-store-name').textContent = store ? store.name : 'Tienda';
@@ -1301,7 +1564,32 @@
           listEl.innerHTML = `<p class="text-zinc-500">Sé el primero en opinar sobre esta pieza.</p>`;
           return;
         }
-        listEl.innerHTML = revs.map(r => `<div class="p-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800"><span class="text-amber-300 font-bold">${'★'.repeat(r.stars || 5)}</span> ${escapeHtml(r.text)}</div>`).join('');
+        listEl.innerHTML = revs.slice(0, 5).map(r => `
+          <div class="p-2 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-1">
+            <div class="flex justify-between items-center text-zinc-400">
+              <span class="font-semibold text-zinc-200 flex items-center gap-1.5">
+                ${escapeHtml(r.author || 'Cliente')}
+                ${r.verified ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">✓ Verificada</span>' : ''}
+              </span>
+              <span class="text-amber-300 font-bold">${'★'.repeat(r.stars || 5)}</span>
+            </div>
+            <p class="text-zinc-300">${escapeHtml(r.text)}</p>
+            ${r.photo ? `<img src="${escapeHtml(r.photo)}" class="w-16 h-16 rounded-lg object-cover border border-zinc-700 mt-1" />` : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderDetailSizes(sizes) {
+        const listEl = document.getElementById('detail-sizes-list');
+        document.getElementById('detail-selected-size-label').textContent = selectedDetailSize || 'Única';
+        listEl.innerHTML = sizes.map((sz, i) => {
+          const active = sz === selectedDetailSize;
+          return `
+            <button type="button" data-select-size="${i}" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-500'}">
+              ${escapeHtml(sz)}
+            </button>
+          `;
+        }).join('');
       }
 
       function renderDetailColors(colors) {
@@ -1355,17 +1643,20 @@
       }
 
       // ==================== CARRITO & CUPONES ====================
-      function addToCart(productId, qty = 1, colorObj = null) {
+      function addToCart(productId, qty = 1, colorObj = null, sizeName = null) {
         const prod = appState.products.find(p => p.id === productId);
         if (!prod) return;
-        if (prod.stock <= 0) { showToast('Este producto está agotado.', 'error'); return; }
+        if (prod.stock <= 0) { showToast('Producto agotado', 'error'); return; }
+        trackEvent(prod.storeId, 'addToCart', prod.id);
         const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : [{ name: 'Único', hex: '#d4af37' }];
+        const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['Única'];
         const chosenColor = colorObj || colors[0];
-        const existing = cart.find(i => i.productId === productId && i.colorName === chosenColor.name);
+        const chosenSize = sizeName || sizes[0];
+        const existing = cart.find(i => i.productId === productId && i.colorName === chosenColor.name && (i.sizeName || 'Única') === chosenSize);
         if (existing) existing.qty = Math.min(prod.stock, existing.qty + qty);
-        else cart.push({ productId, storeId: prod.storeId, colorName: chosenColor.name, colorHex: chosenColor.hex, qty: Math.min(prod.stock, qty) });
+        else cart.push({ productId, storeId: prod.storeId, qty: Math.min(prod.stock, qty), colorName: chosenColor.name, colorHex: chosenColor.hex, sizeName: chosenSize });
         updateCartUI();
-        showToast(`Agregado (${chosenColor.name}) al carrito`, 'success');
+        showToast(`${prod.name} (${chosenSize} • ${chosenColor.name}) agregado`, 'success');
       }
 
       function updateCartUI() {
@@ -1385,6 +1676,8 @@
           document.getElementById('cart-total-val').textContent = '$0.00';
           document.getElementById('cart-discount-badge').classList.add('hidden');
           checkoutForm.classList.add('hidden');
+          const ub = document.getElementById('cart-upsell-box');
+          if (ub) ub.classList.add('hidden');
           refreshIcons();
           return;
         }
@@ -1412,7 +1705,7 @@
                 <p class="text-xs font-bold text-white truncate">${escapeHtml(prod.name)}</p>
                 <div class="flex items-center gap-1.5 mt-0.5">
                   <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background:${escapeHtml(item.colorHex)}"></span>
-                  <span class="text-[11px] text-zinc-300">${escapeHtml(item.colorName)}</span>
+                  <span class="text-[11px] text-zinc-300">${escapeHtml(item.colorName)} • ${escapeHtml(item.sizeName || 'Única')}</span>
                 </div>
                 <div class="flex items-center gap-2 mt-1.5">
                   <button type="button" data-cart-dec="${idx}" class="w-6 h-6 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-300">-</button>
@@ -1426,6 +1719,56 @@
           `;
         }).join('');
 
+        const primaryStore = cart[0] ? getStoreById(cart[0].storeId) : appState.stores[0];
+        const freeMin = (primaryStore && typeof primaryStore.freeShippingMin === 'number') ? primaryStore.freeShippingMin : 120;
+        const baseShipFee = (primaryStore && typeof primaryStore.shippingFee === 'number') ? primaryStore.shippingFee : 5;
+        const deliveryMode = document.getElementById('cart-delivery-mode') ? document.getElementById('cart-delivery-mode').value : 'delivery';
+        const isFreeShip = deliveryMode === 'pickup' || subtotal >= freeMin || baseShipFee === 0;
+        const shipCost = isFreeShip ? 0 : baseShipFee;
+
+        const shipMsg = document.getElementById('cart-shipping-msg');
+        const shipCostEl = document.getElementById('cart-shipping-cost');
+        const shipBar = document.getElementById('cart-shipping-bar');
+        if (shipMsg && shipCostEl && shipBar) {
+          if (deliveryMode === 'pickup') {
+            shipMsg.textContent = 'Retiro en tienda seleccionado';
+            shipCostEl.textContent = 'Gratis';
+            shipBar.style.width = '100%';
+          } else if (subtotal >= freeMin || baseShipFee === 0) {
+            shipMsg.textContent = '🎉 ¡Desbloqueaste envío gratis!';
+            shipCostEl.textContent = 'Gratis';
+            shipBar.style.width = '100%';
+          } else {
+            const rem = Math.max(0, freeMin - subtotal);
+            const pct = Math.min(100, Math.round((subtotal / (freeMin || 1)) * 100));
+            shipMsg.textContent = `Te faltan ${formatPrice(rem, primaryStore)} para envío gratis`;
+            shipCostEl.textContent = formatPrice(shipCost, primaryStore);
+            shipBar.style.width = `${pct}%`;
+          }
+        }
+
+        // Upsell box
+        const upsellBox = document.getElementById('cart-upsell-box');
+        const upsellList = document.getElementById('cart-upsell-list');
+        if (upsellBox && upsellList) {
+          const inCartIds = new Set(cart.map(c => c.productId));
+          const upsells = appState.products.filter(p => p.active !== false && p.stock > 0 && !inCartIds.has(p.id)).slice(0, 3);
+          if (upsells.length) {
+            upsellBox.classList.remove('hidden');
+            upsellList.innerHTML = upsells.map(u => `
+              <button type="button" data-upsell-add="${u.id}" class="shrink-0 flex items-center gap-2 p-1.5 pr-2.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-amber-400/50 text-left">
+                ${u.photos && u.photos[0] ? `<img src="${escapeHtml(u.photos[0])}" class="w-8 h-8 rounded-lg object-cover" />` : ''}
+                <div>
+                  <p class="text-[10px] font-bold text-white max-w-[110px] truncate">${escapeHtml(u.name)}</p>
+                  <p class="text-[10px] text-amber-300 font-bold">+ ${formatPrice(u.price, getStoreById(u.storeId))}</p>
+                </div>
+              </button>
+            `).join('');
+          } else {
+            upsellBox.classList.add('hidden');
+          }
+        }
+
         let total = subtotal;
         const discBadge = document.getElementById('cart-discount-badge');
         if (appliedCoupon) {
@@ -1436,13 +1779,15 @@
         } else {
           discBadge.classList.add('hidden');
         }
-        document.getElementById('cart-total-val').textContent = formatPrice(total, appState.stores[0]);
+        total += shipCost;
+        document.getElementById('cart-total-val').textContent = formatPrice(total, primaryStore);
         refreshIcons();
       }
 
       // ==================== NAVEGACIÓN ====================
       function openIndividualStore(storeId) {
         activeStoreId = storeId;
+        trackEvent(storeId, 'storeView');
         selectedCategory = 'Todos';
         filterOffersOnly = false;
         filterFavsOnly = false;
@@ -1530,6 +1875,7 @@
         renderOwnerProducts(myProducts, loggedStore);
         renderOwnerOrders(myOrders, loggedStore);
         renderOwnerCoupons(loggedStore);
+        renderOwnerAnalytics(loggedStore, myProducts, myOrders);
         fillSettingsForm(loggedStore);
         refreshIcons();
       }
@@ -1626,12 +1972,12 @@
                   <span class="text-xs font-mono font-bold text-amber-300">${escapeHtml(o.id)}</span>
                   <span class="text-[11px] text-zinc-500 ml-2">${escapeHtml(o.createdAt)}</span>
                 </div>
-                <select data-order-status="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-semibold text-white outline-none">
-                  <option value="Pendiente por coordinar" ${o.status === 'Pendiente por coordinar' ? 'selected' : ''}>Pendiente por coordinar</option>
-                  <option value="Entrega coordinada" ${o.status === 'Entrega coordinada' ? 'selected' : ''}>Entrega coordinada</option>
-                  <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
-                  <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
-                </select>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <input type="text" data-order-tracking="${o.id}" value="${escapeHtml(o.trackingCode || '')}" placeholder="N° Guía / Tracking" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white outline-none w-36" />
+                  <select data-order-status="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-semibold text-amber-300 outline-none">
+                    ${['Pendiente por coordinar', 'Confirmado', 'Empacado', 'En camino', 'Entrega coordinada', 'Enviado', 'Entregado', 'Cancelado'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
               </div>
               <div class="text-xs text-zinc-300 space-y-1">
                 <p><strong>Cliente:</strong> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone)})</p>
@@ -1663,11 +2009,101 @@
         `).join('');
       }
 
+      function renderOwnerAnalytics(store, myProducts, myOrders) {
+        const ana = (appState.analytics && appState.analytics[store.id]) || { storeViews: 0, productViews: 0, addToCartClicks: 0, byProduct: {} };
+        const sv = ana.storeViews || 0;
+        const pv = ana.productViews || 0;
+        const ac = ana.addToCartClicks || 0;
+        const conv = pv > 0 ? ((myOrders.length / pv) * 100).toFixed(1) : '0.0';
+        const elSv = document.getElementById('ana-store-views');
+        if (elSv) elSv.textContent = sv;
+        const elPv = document.getElementById('ana-prod-views');
+        if (elPv) elPv.textContent = pv;
+        const elAc = document.getElementById('ana-cart-clicks');
+        if (elAc) elAc.textContent = ac;
+        const elConv = document.getElementById('ana-conv-rate');
+        if (elConv) elConv.textContent = `${conv}%`;
+
+        const topEl = document.getElementById('ana-top-products');
+        if (topEl) {
+          const ranked = [...myProducts].map(p => ({
+            p,
+            views: (ana.byProduct && ana.byProduct[p.id]) || 0
+          })).sort((a, b) => b.views - a.views).slice(0, 5);
+          topEl.innerHTML = ranked.length ? ranked.map((x, idx) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+              <span class="font-semibold text-white truncate">#${idx + 1} ${escapeHtml(x.p.name)}</span>
+              <span class="text-amber-300 font-bold shrink-0">${x.views} vistas</span>
+            </div>
+          `).join('') : '<p class="text-zinc-500">Aún no hay vistas registradas.</p>';
+        }
+
+        const crmEl = document.getElementById('ana-crm-customers');
+        if (crmEl) {
+          const map = {};
+          myOrders.forEach(o => {
+            const key = (o.customerPhone || o.customerName || 'Cliente').trim();
+            if (!map[key]) map[key] = { name: o.customerName, phone: o.customerPhone, count: 0, spent: 0 };
+            map[key].count++;
+            map[key].spent += (o.total || 0);
+          });
+          const custs = Object.values(map).sort((a, b) => b.spent - a.spent);
+          crmEl.innerHTML = custs.length ? custs.slice(0, 8).map(c => {
+            const wa = (c.phone || '').replace(/\D/g, '');
+            const msg = encodeURIComponent(`Hola ${c.name}, te saludamos de ${store.name}. ¡Tenemos novedades y promos VIP para ti!`);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+                <div class="min-w-0">
+                  <p class="font-bold text-white truncate">${escapeHtml(c.name)}</p>
+                  <p class="text-[10px] text-zinc-400">${c.count} pedido(s) • Total: $${c.spent.toFixed(2)}</p>
+                </div>
+                ${wa ? `<a href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] shrink-0">WhatsApp</a>` : ''}
+              </div>
+            `;
+          }).join('') : '<p class="text-zinc-500">Aún no tienes clientes registrados.</p>';
+        }
+      }
+
+      function printOrderReceipt(order) {
+        if (!order) return;
+        const win = window.open('', '_blank', 'width=720,height=850');
+        if (!win) { showToast('Permite las ventanas emergentes para imprimir el recibo', 'error'); return; }
+        const itemsHtml = (order.items || []).map(i => `
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid #e4e4e7;">${escapeHtml(i.name)} (${escapeHtml(i.sizeName || 'Única')} • ${escapeHtml(i.colorName)})</td>
+            <td style="padding:8px;border-bottom:1px solid #e4e4e7;text-align:center;">${i.qty}</td>
+            <td style="padding:8px;border-bottom:1px solid #e4e4e7;text-align:right;">$${(i.price * i.qty).toFixed(2)}</td>
+          </tr>
+        `).join('');
+        win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Recibo ${escapeHtml(order.id)}</title></head><body style="font-family:Arial,sans-serif;padding:32px;color:#18181b;max-width:640px;margin:auto;">
+          <div style="border-bottom:2px solid #d4af37;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+            <div><h1 style="margin:0;font-size:22px;">${escapeHtml(order.storeName)}</h1><p style="margin:4px 0 0;color:#71717a;font-size:12px;">Comprobante de Pedido • Aurelia Market</p></div>
+            <div style="text-align:right;"><strong style="font-size:15px;">${escapeHtml(order.id)}</strong><br><span style="font-size:12px;color:#71717a;">${escapeHtml(order.createdAt || '')}</span></div>
+          </div>
+          <p style="font-size:13px;line-height:1.6;"><strong>Cliente:</strong> ${escapeHtml(order.customerName)}<br><strong>Teléfono:</strong> ${escapeHtml(order.customerPhone)}<br><strong>Entrega:</strong> ${escapeHtml(order.customerAddress)}<br><strong>Método de pago:</strong> ${escapeHtml(order.paymentMethod || 'WhatsApp / Acordar')}<br><strong>Estado:</strong> ${escapeHtml(order.status)}${order.trackingCode ? `<br><strong>Guía de envío:</strong> ${escapeHtml(order.trackingCode)}` : ''}</p>
+          <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:13px;">
+            <thead><tr style="background:#f4f4f5;"><th style="padding:8px;text-align:left;">Producto</th><th style="padding:8px;text-align:center;">Cant.</th><th style="padding:8px;text-align:right;">Subtotal</th></tr></thead>
+            <tbody>${itemsHtml}</tbody>
+          </table>
+          <div style="text-align:right;font-size:16px;"><strong>Total Pagado / Acordado: $${(order.total || 0).toFixed(2)} USD</strong></div>
+          <p style="margin-top:28px;font-size:11px;color:#71717a;text-align:center;">Gracias por tu compra. Conserva este comprobante para el seguimiento de tu entrega.</p>
+          <script>window.onload=function(){window.print();}<\/script>
+        </body></html>`);
+        win.document.close();
+      }
+
       function fillSettingsForm(store) {
         document.getElementById('set-store-name').value = store.name || '';
         document.getElementById('set-store-slogan').value = store.slogan || '';
         document.getElementById('set-whatsapp').value = store.whatsapp || '';
         document.getElementById('set-bcv-rate').value = store.bcvRate || 52.5;
+        document.getElementById('set-shipping-fee').value = typeof store.shippingFee === 'number' ? store.shippingFee : 5;
+        document.getElementById('set-free-shipping-min').value = typeof store.freeShippingMin === 'number' ? store.freeShippingMin : 120;
+        document.getElementById('set-online-pay-url').value = store.onlinePayUrl || '';
+        if (appState.cloudConfig) {
+          document.getElementById('set-supabase-url').value = appState.cloudConfig.url || '';
+          document.getElementById('set-supabase-key').value = appState.cloudConfig.anonKey || '';
+        }
         document.getElementById('set-logo-url').value = store.logoUrl && !store.logoUrl.startsWith('data:') ? store.logoUrl : '';
         const pays = Array.isArray(store.payments) ? store.payments : [];
         document.querySelectorAll('#set-payments-checks input[type="checkbox"]').forEach(cb => {
@@ -1736,11 +2172,14 @@
       }
 
       // ==================== EVENTOS ====================
-      document.getElementById('btn-toggle-currency').addEventListener('click', () => {
-        displayCurrencyMode = displayCurrencyMode === 'USD' ? 'BS' : 'USD';
-        document.getElementById('currency-mode-label').textContent = displayCurrencyMode === 'USD' ? 'USD ($)' : 'Bolívares (Bs.)';
-        renderProductsGrid();
-        updateCartUI();
+      document.getElementById('select-currency').addEventListener('change', (e) => {
+        displayCurrencyMode = e.target.value;
+        renderProductsGrid(); updateCartUI();
+        if (activeDetailProduct) openProductDetail(activeDetailProduct.id);
+      });
+      document.getElementById('select-lang').addEventListener('change', (e) => {
+        currentLang = e.target.value;
+        applyLanguage();
       });
 
       document.getElementById('btn-view-market').addEventListener('click', openMarketplace);
@@ -1815,6 +2254,13 @@
         const btn = e.target.closest('[data-media-idx]');
         if (btn) { activeDetailMediaIdx = parseInt(btn.getAttribute('data-media-idx'), 10); renderDetailMedia(); }
       });
+      document.getElementById('detail-sizes-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-size]');
+        if (!btn || !activeDetailProduct) return;
+        const sizes = activeDetailProduct.sizes || ['Única'];
+        const sz = sizes[parseInt(btn.getAttribute('data-select-size'), 10)];
+        if (sz) { selectedDetailSize = sz; renderDetailSizes(sizes); }
+      });
       document.getElementById('detail-colors-list').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-select-color]');
         if (!btn || !activeDetailProduct) return;
@@ -1822,22 +2268,21 @@
         const c = colors[parseInt(btn.getAttribute('data-select-color'), 10)];
         if (c) { selectedDetailColor = c; renderDetailColors(colors); }
       });
-      document.getElementById('detail-qty-minus').addEventListener('click', () => {
-        if (detailQty > 1) { detailQty--; document.getElementById('detail-qty-val').textContent = detailQty; }
-      });
-      document.getElementById('detail-qty-plus').addEventListener('click', () => {
-        if (activeDetailProduct && detailQty < Math.max(1, activeDetailProduct.stock)) { detailQty++; document.getElementById('detail-qty-val').textContent = detailQty; }
-      });
-      document.getElementById('detail-add-cart').addEventListener('click', () => {
-        if (!activeDetailProduct) return;
-        addToCart(activeDetailProduct.id, detailQty, selectedDetailColor);
-        closeProductDetail();
-      });
+      document.getElementById('detail-qty-minus').addEventListener('click', () => { if (detailQty > 1) { detailQty--; document.getElementById('detail-qty-val').textContent = detailQty; } });
+      document.getElementById('detail-qty-plus').addEventListener('click', () => { if (activeDetailProduct && detailQty < activeDetailProduct.stock) { detailQty++; document.getElementById('detail-qty-val').textContent = detailQty; } });
+      document.getElementById('detail-add-cart').addEventListener('click', () => { if (!activeDetailProduct) return; addToCart(activeDetailProduct.id, detailQty, selectedDetailColor, selectedDetailSize); closeProductDetail(); });
       document.getElementById('detail-share-wa').addEventListener('click', () => {
         if (!activeDetailProduct) return;
         const store = getStoreById(activeDetailProduct.storeId);
         const msg = encodeURIComponent(`Mira esta pieza de *${store.name}*: *${activeDetailProduct.name}* (${formatPrice(activeDetailProduct.price, store)})\n${buildStoreShareUrl(store)}`);
         window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('review-photo-file').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          draftReviewPhoto = await compressImageFile(f, 400, 0.7);
+          showToast('Foto de reseña lista', 'success');
+        } catch (_) {}
       });
       document.getElementById('detail-review-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1845,29 +2290,44 @@
         const stars = parseInt(document.getElementById('review-stars').value, 10);
         const text = document.getElementById('review-comment').value.trim();
         if (!text) return;
+        const hasOrdered = appState.orders.some(o => (o.items || []).some(it => it.productId === activeDetailProduct.id));
         if (!Array.isArray(activeDetailProduct.reviews)) activeDetailProduct.reviews = [];
-        activeDetailProduct.reviews.unshift({ stars, text });
+        activeDetailProduct.reviews.unshift({ author: 'Comprador', stars, text, photo: draftReviewPhoto || '', verified: hasOrdered });
+        draftReviewPhoto = '';
+        saveState(); renderDetailReviews(); renderProductsGrid();
         document.getElementById('review-comment').value = '';
-        saveState();
-        renderDetailReviews();
-        renderProductsGrid();
+        document.getElementById('review-photo-file').value = '';
         showToast('¡Gracias por tu opinión!', 'success');
       });
 
       // MIS PEDIDOS (COMPRADOR)
       document.getElementById('btn-open-buyer-orders').addEventListener('click', () => {
         const cont = document.getElementById('buyer-orders-list');
-        if (!appState.orders.length) {
+        const list = trackingOrderIdFilter
+          ? appState.orders.filter(o => o.id.toUpperCase() === trackingOrderIdFilter.toUpperCase())
+          : appState.orders;
+        const stages = ['Confirmado', 'Empacado', 'En camino', 'Entregado'];
+        if (!list.length) {
           cont.innerHTML = `<p class="text-zinc-400 text-center py-6">Aún no has realizado pedidos desde este navegador.</p>`;
         } else {
-          cont.innerHTML = appState.orders.map(o => `
-            <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-1">
+          cont.innerHTML = list.map(o => {
+            const idxStage = stages.indexOf(o.status);
+            const stepPct = idxStage >= 0 ? Math.round(((idxStage + 1) / stages.length) * 100) : 15;
+            return `
+            <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
               <div class="flex justify-between font-bold"><span class="text-amber-300 font-mono">${escapeHtml(o.id)}</span><span class="text-emerald-400">${escapeHtml(o.status)}</span></div>
-              <p class="text-white font-semibold">${escapeHtml(o.storeName)}</p>
-              <p class="text-zinc-400">${o.items.map(i => `${i.qty}x ${escapeHtml(i.name)} (${escapeHtml(i.colorName)})`).join(', ')}</p>
-              <p class="text-amber-200 font-bold">Total: $${(o.total || 0).toFixed(2)}</p>
+              <p class="text-white font-semibold">${escapeHtml(o.storeName)}${o.trackingCode ? ` • <span class="text-amber-300 font-mono text-[11px]">Guía: ${escapeHtml(o.trackingCode)}</span>` : ''}</p>
+              <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full gold-gradient" style="width:${stepPct}%"></div></div>
+              <p class="text-zinc-400">${o.items.map(i => `${i.qty}x ${escapeHtml(i.name)} (${escapeHtml(i.sizeName || 'Única')} • ${escapeHtml(i.colorName)})`).join(', ')}</p>
+              <div class="flex items-center justify-between pt-1">
+                <p class="text-amber-200 font-bold">Total: $${(o.total || 0).toFixed(2)}</p>
+                <div class="flex gap-1.5">
+                  <button type="button" data-print-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-semibold text-[11px]">🖨️ Recibo PDF</button>
+                  <button type="button" data-copy-track="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-[11px]">🔗 Rastreo</button>
+                </div>
+              </div>
             </div>
-          `).join('');
+          `; }).join('');
         }
         document.getElementById('modal-buyer-orders').classList.remove('hidden');
       });
@@ -1882,6 +2342,26 @@
         document.getElementById('cart-drawer').classList.remove('hidden');
       });
       document.getElementById('btn-close-cart').addEventListener('click', () => document.getElementById('cart-drawer').classList.add('hidden'));
+      document.getElementById('buyer-orders-list').addEventListener('click', (e) => {
+        const pr = e.target.closest('[data-print-order]');
+        const cp = e.target.closest('[data-copy-track]');
+        if (pr) {
+          const ord = appState.orders.find(x => x.id === pr.getAttribute('data-print-order'));
+          if (ord) printOrderReceipt(ord);
+        } else if (cp) {
+          const id = cp.getAttribute('data-copy-track');
+          const base = window.location.href.split('#')[0].split('?')[0];
+          copyToClipboard(`${base}#pedido=${id}`, `Enlace de rastreo ${id} copiado`);
+        }
+      });
+      document.getElementById('cart-upsell-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-upsell-add]');
+        if (btn) addToCart(btn.getAttribute('data-upsell-add'), 1);
+      });
+      document.getElementById('cart-delivery-mode').addEventListener('change', updateCartUI);
+      document.getElementById('btn-print-last-receipt').addEventListener('click', () => {
+        if (lastCreatedOrders.length) printOrderReceipt(lastCreatedOrders[0].order);
+      });
       document.getElementById('cart-items-container').addEventListener('click', (e) => {
         const dec = e.target.closest('[data-cart-dec]'), inc = e.target.closest('[data-cart-inc]'), del = e.target.closest('[data-cart-del]');
         if (dec) { const i = parseInt(dec.getAttribute('data-cart-dec'), 10); if (cart[i].qty > 1) cart[i].qty--; else cart.splice(i, 1); updateCartUI(); }
@@ -1931,22 +2411,30 @@
           const store = getStoreById(storeId);
           const orderItems = [];
           let total = 0;
+          const deliveryMode = document.getElementById('cart-delivery-mode').value;
+          const paymentMethod = document.getElementById('cart-payment-method').value;
           grouped[storeId].forEach(({ prod, item }) => {
             total += prod.price * item.qty;
             prod.stock = Math.max(0, prod.stock - item.qty);
-            orderItems.push({ productId: prod.id, name: prod.name, colorName: item.colorName, colorHex: item.colorHex, qty: item.qty, price: prod.price });
+            orderItems.push({ productId: prod.id, name: prod.name, sizeName: item.sizeName || 'Única', colorName: item.colorName, colorHex: item.colorHex, qty: item.qty, price: prod.price });
           });
           if (appliedCoupon && appliedCoupon.storeId === storeId) total = Math.max(0, total * (1 - appliedCoupon.percent / 100));
+          const freeMin = (store && typeof store.freeShippingMin === 'number') ? store.freeShippingMin : 120;
+          const shipFee = (store && typeof store.shippingFee === 'number') ? store.shippingFee : 5;
+          const appliedShip = (deliveryMode === 'pickup' || total >= freeMin || shipFee === 0) ? 0 : shipFee;
+          total += appliedShip;
           const order = {
             id: 'PED-' + Math.floor(100000 + Math.random() * 900000),
             storeId, storeName: store ? store.name : 'Tienda',
             customerName: cName, customerPhone: cPhone, customerAddress: cAddress, customerNotes: cNotes,
+            deliveryMode, paymentMethod, trackingCode: '',
             items: orderItems, total, status: 'Pendiente por coordinar', createdAt: new Date().toLocaleString('es-VE')
           };
           appState.orders.unshift(order);
           createdOrders.push({ order, store });
         });
 
+        lastCreatedOrders = createdOrders;
         cart = []; appliedCoupon = null;
         saveState(); updateCartUI(); renderProductsGrid();
 
@@ -1958,7 +2446,8 @@
           const phone = (store && store.whatsapp ? store.whatsapp : '').replace(/\D/g, '');
           const lines = [
             `Hola *${order.storeName}*, hice el pedido *${order.id}*:`,
-            ...order.items.map(i => `• ${i.qty}x ${i.name} (Color: ${i.colorName}) - $${(i.price * i.qty).toFixed(2)}`),
+            ...order.items.map(i => `• ${i.qty}x ${i.name} (${i.sizeName || 'Única'} • ${i.colorName}) - $${(i.price * i.qty).toFixed(2)}`),
+            `*Pago:* ${order.paymentMethod}`,
             `*Total:* $${order.total.toFixed(2)}`,
             `*Cliente:* ${order.customerName}`,
             `*Entrega:* ${order.customerAddress}`,
@@ -1966,7 +2455,10 @@
             `Quedo atento para coordinar el día y hora de entrega.`
           ].filter(Boolean).join('\n');
           const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines)}` : `https://wa.me/?text=${encodeURIComponent(lines)}`;
-          return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Enviar a ${escapeHtml(order.storeName)}</a>`;
+          const payBtn = (store && store.onlinePayUrl && order.paymentMethod.includes('Tarjeta'))
+            ? `<a href="${escapeHtml(store.onlinePayUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i> Pagar Online en ${escapeHtml(order.storeName)}</a>`
+            : '';
+          return payBtn + `<a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Enviar a ${escapeHtml(order.storeName)}</a>`;
         }).join('');
         refreshIcons();
       });
@@ -2034,7 +2526,7 @@
               ? 'owner-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950'
               : 'owner-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800';
           });
-          ['products', 'orders', 'promos', 'settings'].forEach(t => {
+          ['products', 'orders', 'promos', 'analytics', 'settings'].forEach(t => {
             document.getElementById(`owner-tab-${t}`).classList.toggle('hidden', currentOwnerTab !== t);
           });
         });
@@ -2106,6 +2598,7 @@
           oldPrice: parseFloat(document.getElementById('prod-old-price').value) || 0,
           stock: parseInt(document.getElementById('prod-stock').value, 10) || 0,
           active: existing ? existing.active !== false : true,
+          sizes: (document.getElementById('prod-sizes').value || '').split(',').map(s => s.trim()).filter(Boolean).length ? (document.getElementById('prod-sizes').value || '').split(',').map(s => s.trim()).filter(Boolean) : ['Única'],
           colors: draftColors.length ? [...draftColors] : [{ name: 'Único', hex: '#d4af37' }],
           description: document.getElementById('prod-desc').value.trim(),
           photos: [...draftPhotos],
@@ -2140,6 +2633,7 @@
           document.getElementById('prod-old-price').value = p.oldPrice || '';
           document.getElementById('prod-stock').value = p.stock;
           document.getElementById('prod-desc').value = p.description || '';
+          document.getElementById('prod-sizes').value = Array.isArray(p.sizes) ? p.sizes.join(', ') : 'Única';
           draftPhotos = [...(p.photos || [])];
           draftColors = Array.isArray(p.colors) && p.colors.length ? [...p.colors] : [{ name: 'Único', hex: '#d4af37' }];
           draftVideoUrl = p.videoUrl || '';
@@ -2156,9 +2650,63 @@
       });
 
       document.getElementById('owner-orders-list').addEventListener('change', (e) => {
-        const sel = e.target.closest('[data-order-status]'); if (!sel) return;
-        const order = appState.orders.find(o => o.id === sel.getAttribute('data-order-status'));
-        if (order) { order.status = sel.value; saveState(); showToast(`Pedido actualizado: ${sel.value}`, 'success'); }
+        const sel = e.target.closest('[data-order-status]');
+        const trk = e.target.closest('[data-order-tracking]');
+        if (sel) {
+          const order = appState.orders.find(o => o.id === sel.getAttribute('data-order-status'));
+          if (order) { order.status = sel.value; saveState(); showToast(`Pedido actualizado: ${sel.value}`, 'success'); }
+        } else if (trk) {
+          const order = appState.orders.find(o => o.id === trk.getAttribute('data-order-tracking'));
+          if (order) { order.trackingCode = trk.value.trim(); saveState(); showToast('Guía de envío guardada', 'success'); }
+        }
+      });
+
+      // IMPORTADOR CSV MASIVO
+      document.getElementById('btn-download-csv-template').addEventListener('click', () => {
+        const csv = 'Nombre,Categoria,Precio_USD,Precio_Anterior,Stock,Tallas,Descripcion\n"Reloj Classic Gold","Relojes",150,180,5,"40mm|42mm","Acero inoxidable resistente al agua"\n';
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'plantilla-productos-aurelia.csv';
+        a.click();
+      });
+      document.getElementById('import-csv-file').addEventListener('change', (e) => {
+        const store = getLoggedStore();
+        const f = e.target.files[0];
+        if (!store || !f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim());
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+            if (!cols || cols.length < 3) continue;
+            const clean = v => String(v || '').replace(/^"|"$/g, '').trim();
+            const name = clean(cols[0]);
+            if (!name) continue;
+            appState.products.unshift({
+              id: 'p_' + Date.now() + '_' + i,
+              storeId: store.id,
+              name,
+              category: clean(cols[1]) || 'Accesorios',
+              badge: '',
+              price: parseFloat(clean(cols[2])) || 10,
+              oldPrice: parseFloat(clean(cols[3])) || 0,
+              stock: parseInt(clean(cols[4]), 10) || 5,
+              active: true,
+              sizes: (clean(cols[5]) || 'Única').split('|').map(s => s.trim()).filter(Boolean),
+              colors: [{ name: 'Oro 18k', hex: '#d4af37' }],
+              description: clean(cols[6]) || '',
+              photos: [],
+              videoUrl: '',
+              reviews: []
+            });
+            added++;
+          }
+          saveState(); renderOwnerSection(); renderProductsGrid();
+          showToast(`${added} productos importados desde CSV`, 'success');
+          e.target.value = '';
+        };
+        reader.readAsText(f);
       });
 
       document.getElementById('btn-export-orders-csv').addEventListener('click', () => {
@@ -2214,11 +2762,22 @@
         store.slogan = document.getElementById('set-store-slogan').value.trim();
         store.whatsapp = document.getElementById('set-whatsapp').value.trim();
         store.bcvRate = parseFloat(document.getElementById('set-bcv-rate').value) || 52.5;
+        store.shippingFee = parseFloat(document.getElementById('set-shipping-fee').value) || 0;
+        store.freeShippingMin = parseFloat(document.getElementById('set-free-shipping-min').value) || 0;
+        store.onlinePayUrl = document.getElementById('set-online-pay-url').value.trim();
         store.payments = Array.from(document.querySelectorAll('#set-payments-checks input:checked')).map(c => c.value);
         const urlLogo = document.getElementById('set-logo-url').value.trim();
         if (urlLogo) store.logoUrl = urlLogo;
         saveState(); renderOwnerSection(); renderStoresStrip(); syncHeaderAndHero(); renderProductsGrid();
         showToast('Configuración guardada', 'success');
+      });
+      document.getElementById('btn-save-cloud-config').addEventListener('click', () => {
+        appState.cloudConfig = {
+          url: document.getElementById('set-supabase-url').value.trim(),
+          anonKey: document.getElementById('set-supabase-key').value.trim()
+        };
+        saveState();
+        showToast('Credenciales de Supabase guardadas localmente', 'success');
       });
       document.getElementById('btn-copy-link-settings').addEventListener('click', () => { const s = getLoggedStore(); if (s) copyToClipboard(buildStoreShareUrl(s), `Enlace de ${s.name} copiado`); });
       document.getElementById('btn-export-json').addEventListener('click', () => {
@@ -2229,6 +2788,9 @@
 
       if (isReadOnlyClientLink) document.getElementById('mode-switcher-bar').classList.add('hidden');
       syncHeaderAndHero(); renderStoresStrip(); renderCategories(); renderProductsGrid(); updateCartUI(); refreshIcons();
+      if (trackingOrderIdFilter) {
+        document.getElementById('btn-open-buyer-orders').click();
+      }
     })();
   </script>
 </body>
