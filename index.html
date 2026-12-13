@@ -44,6 +44,25 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
 
+  <!-- ==================== MODAL REPARTIDOR / DELIVERY EXTERNO ==================== -->
+  <div id="modal-delivery-driver" class="hidden fixed inset-0 z-[75] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 space-y-4 animate-fade-up border border-amber-500/40">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-amber-300 flex items-center gap-2"><i data-lucide="bike" class="w-5 h-5"></i> Portal de Entrega (Delivery)</h3>
+        <button type="button" id="btn-close-driver" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="driver-order-info" class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs space-y-1.5 text-zinc-200"></div>
+      <form id="driver-confirm-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Código de 6 caracteres del Comprador *</label>
+          <input type="text" id="driver-code-input" required maxlength="7" placeholder="Ej. K9M-4X7" class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-700 text-center font-mono text-base font-extrabold uppercase tracking-widest text-amber-300 outline-none focus:border-amber-400" />
+        </div>
+        <p id="driver-attempts-msg" class="text-[11px] text-zinc-400">Máximo 3 intentos antes de bloquear por seguridad.</p>
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-zinc-950 font-extrabold text-sm">Validar Código y Confirmar Entrega</button>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -106,6 +125,10 @@
           <i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-400"></i>
           <span class="hidden md:inline">Compartir Tienda</span>
         </button>
+        <button type="button" id="btn-open-buyer-profile" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 transition" title="Mi Perfil Verificado">
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+          <span class="hidden sm:inline">Mi Perfil</span>
+        </button>
         <button type="button" id="btn-open-buyer-orders" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 transition" title="Mis Pedidos Realizados">
           <i data-lucide="receipt" class="w-4 h-4 text-amber-400"></i>
           <span class="hidden sm:inline">Mis Pedidos</span>
@@ -134,8 +157,11 @@
               <i data-lucide="gem" class="w-3.5 h-3.5"></i> Vitrina Multitienda
             </span>
             <span id="hero-readonly-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Tienda Oficial Verificada
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> KYC Verificado (Cédula + GPS)
             </span>
+            <button type="button" id="btn-report-store-hero" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-semibold transition">
+              <i data-lucide="flag" class="w-3 h-3"></i> Reportar Tienda
+            </button>
           </div>
           <h2 id="hero-title" class="font-luxury text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
             Descubre piezas únicas de <span class="gold-text">los mejores negocios</span>
@@ -251,35 +277,99 @@
         </div>
       </form>
 
-      <form id="owner-register-form" class="hidden space-y-3.5">
-        <div>
-          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Nombre de tu negocio *</label>
-          <input type="text" id="reg-store-name" required placeholder="Ej. Joyería Caribe Gold" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+      <form id="owner-register-form" class="hidden space-y-3">
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 flex items-start gap-2">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+          <span><strong>Blindaje Antifraude (KYC):</strong> Tanto tiendas físicas como vendedores independientes sin local deben verificar identidad real, cédula, selfie y GPS.</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Modalidad de Vendedor *</label>
+          <select id="reg-seller-type" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-amber-500/40 text-xs text-white font-semibold focus:border-amber-400 outline-none">
+            <option value="store">🏪 Tienda Física / Negocio Establecido</option>
+            <option value="independent">🛡️ Vendedor Independiente / Revendedor (Sin Tienda Física)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label id="reg-store-name-label" class="block text-[11px] font-semibold text-zinc-400 mb-1">Nombre del negocio *</label>
+            <input type="text" id="reg-store-name" required placeholder="Ej. Joyería Caribe Gold" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Nombre completo titular *</label>
+            <input type="text" id="reg-full-name" required placeholder="Nombre y apellido real" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Cédula / RIF *</label>
+            <input type="text" id="reg-id-number" required placeholder="V-12345678 / J-12345678-9" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">WhatsApp de pedidos *</label>
+            <input type="tel" id="reg-whatsapp" required placeholder="584121234567" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Correo electrónico *</label>
-            <input type="email" id="reg-email" required placeholder="dueno@tienda.com" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+            <input type="email" id="reg-email" required placeholder="dueno@tienda.com" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Contraseña *</label>
-            <input type="password" id="reg-password" required minlength="6" placeholder="Mín. 6 caracteres" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+            <input type="password" id="reg-password" required minlength="6" placeholder="Mín. 6 caracteres" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">WhatsApp de pedidos *</label>
-          <input type="tel" id="reg-whatsapp" required placeholder="584121234567" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label id="reg-address-label" class="block text-[11px] font-semibold text-zinc-400 mb-1">Dirección física exacta *</label>
+            <input type="text" id="reg-address" required placeholder="Calle, local, ciudad, estado" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Instagram / Red social</label>
+            <input type="text" id="reg-social" placeholder="@tunegocio" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:border-amber-400 outline-none" />
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Logo del negocio (opcional)</label>
-          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-zinc-900 border border-dashed border-zinc-700 hover:border-amber-400 cursor-pointer text-xs text-zinc-300">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-zinc-900 border border-dashed border-zinc-700 hover:border-amber-400 cursor-pointer text-[11px] text-zinc-200">
+            <i data-lucide="id-card" class="w-4 h-4 text-amber-400"></i>
+            <span id="reg-id-photo-label">Foto Cédula *</span>
+            <input type="file" id="reg-id-photo" accept="image/*" class="hidden" />
+          </label>
+          <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-zinc-900 border border-dashed border-zinc-700 hover:border-amber-400 cursor-pointer text-[11px] text-zinc-200">
+            <i data-lucide="camera" class="w-4 h-4 text-amber-400"></i>
+            <span id="reg-selfie-label">Selfie con Cédula *</span>
+            <input type="file" id="reg-selfie-photo" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div id="reg-independent-proof-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-amber-300">Prueba de Existencia Real (Sin Tienda Física)</span>
+            <span id="reg-daily-code" class="px-2 py-0.5 rounded bg-zinc-950 border border-amber-500/40 font-mono font-bold text-amber-200">AUR-2026</span>
+          </div>
+          <p class="text-[11px] text-zinc-300">Sube una foto sosteniendo un producto real junto a un papel con el código <strong id="reg-daily-code-text" class="text-white font-mono"></strong>. Límite inicial: 5 publicaciones y Pago Protegido (Escrow) activo.</p>
+          <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-zinc-950 border border-dashed border-amber-500/50 hover:border-amber-400 cursor-pointer text-[11px] text-amber-200 font-semibold">
+            <i data-lucide="package-check" class="w-4 h-4 text-amber-400"></i>
+            <span id="reg-proof-label">Subir Foto Producto en Mano + Código *</span>
+            <input type="file" id="reg-proof-photo" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-reg-gps" class="flex-1 py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span id="reg-gps-label">Capturar Ubicación GPS *</span>
+          </button>
+          <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-900 border border-dashed border-zinc-700 hover:border-amber-400 cursor-pointer text-[11px] text-zinc-300">
             <i data-lucide="image-plus" class="w-4 h-4 text-amber-400"></i>
-            <span id="reg-logo-label">Subir imagen de logo</span>
+            <span id="reg-logo-label">Logo</span>
             <input type="file" id="reg-logo-file" accept="image/*" class="hidden" />
           </label>
         </div>
+        <label class="flex items-start gap-2 text-[11px] text-zinc-300 cursor-pointer">
+          <input type="checkbox" id="reg-kyc-agree" required class="mt-0.5 accent-amber-400" />
+          <span>Declaro bajo fe de juramento que mis productos son reales, acepto el sistema de Pago Protegido con PIN de entrega y autorizo entregar mi identidad y GPS a las autoridades ante cualquier denuncia por fraude.</span>
+        </label>
         <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-zinc-950 font-extrabold text-sm hover:brightness-105 transition">
-          Crear mi Negocio y Publicar
+          Verificar KYC y Crear Cuenta Vendedor
         </button>
       </form>
 
@@ -388,7 +478,13 @@
                 <option value="Cadenas">Cadenas</option>
                 <option value="Lentes">Lentes</option>
                 <option value="Joyas">Joyas</option>
+                <option value="Zapatos">Zapatos</option>
+                <option value="Camisas">Camisas</option>
+                <option value="Pantalones & Shorts">Pantalones &amp; Shorts</option>
+                <option value="Tecnología">Tecnología</option>
+                <option value="Hogar">Hogar</option>
                 <option value="Accesorios">Accesorios</option>
+                <option value="Otros">Otros</option>
               </select>
             </div>
             <div>
@@ -533,6 +629,42 @@
           <h3 class="text-sm font-extrabold text-white">Cupones Activos en tu Tienda</h3>
           <div id="owner-coupons-list" class="space-y-2"></div>
         </div>
+
+        <form id="promo-boost-form" class="glass-panel rounded-2xl p-5 space-y-4 lg:col-span-2 border border-emerald-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-300 flex items-center gap-2"><i data-lucide="rocket" class="w-4 h-4"></i> Publicidad Económica (Impulso en Vitrina)</h3>
+              <p class="text-xs text-zinc-400">Destaca tus productos primero que los demás con planes micro-económicos pensados para que siempre ganes.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">Desde $1.50</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Producto a impulsar *</label>
+              <select id="promo-product-select" required class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-emerald-400"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Plan económico *</label>
+              <select id="promo-plan-select" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-emerald-400">
+                <option value="Impulso 3 días ($1.50)">🚀 Impulso 3 días — $1.50 (Primero en su categoría)</option>
+                <option value="Destacado 7 días ($3.00)">🔥 Destacado 7 días — $3.00 (Top Marketplace + Etiqueta)</option>
+                <option value="Vitrina Pro 15 días ($5.00)">👑 Vitrina Pro 15 días — $5.00 (Máxima exposición)</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div class="text-[11px] text-zinc-300 space-y-0.5">
+              <p class="font-bold text-amber-300">Datos para pagar tu anuncio:</p>
+              <p>Pago Móvil: <span class="text-white font-mono">0412-0000000 • V-12345678 • Banco</span></p>
+              <p>Binance Pay / USDT: <span class="text-white font-mono">pagos@aureliamarket.com</span></p>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">N° de Referencia del Pago *</label>
+              <input type="text" id="promo-pay-ref" required placeholder="Ej. 849201 (últimos 6 dígitos)" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white font-mono outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs transition">Reportar Pago y Activar Impulso</button>
+        </form>
       </div>
 
       <!-- TAB 4: ANALÍTICA Y CLIENTES FRECUENTES -->
@@ -660,6 +792,16 @@
             <button type="button" id="btn-export-json" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs border border-zinc-700">Respaldar JSON</button>
           </div>
 
+          <div class="pt-3 border-t border-zinc-800 space-y-2">
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Expediente KYC & GPS Antifraude
+            </h4>
+            <div id="settings-kyc-summary" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 space-y-1"></div>
+            <button type="button" id="btn-update-store-gps" class="w-full py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Actualizar Ubicación GPS del Local
+            </button>
+          </div>
+
           <div class="pt-3 border-t border-zinc-800 space-y-2.5">
             <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
               <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-400"></i> Conexión Nube (Supabase Ready)
@@ -764,6 +906,20 @@
         </div>
 
         <div class="space-y-2.5 pt-2 border-t border-zinc-800">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btn-open-size-tester" class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="ruler" class="w-3.5 h-3.5"></i> Tamaño Real 1:1
+            </button>
+            <button type="button" id="btn-request-live-video" class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i> Video-Prueba en Vivo
+            </button>
+            <button type="button" id="btn-open-reseller" class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-sky-500/30 text-sky-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Modo Revendedor
+            </button>
+            <button type="button" id="btn-report-store-detail" class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-rose-950/50 border border-rose-500/30 text-rose-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="flag" class="w-3.5 h-3.5"></i> Reportar Tienda
+            </button>
+          </div>
           <div class="flex items-center gap-2">
             <div class="flex items-center rounded-xl bg-zinc-900 border border-zinc-700">
               <button type="button" id="detail-qty-minus" class="px-3 py-2.5 text-zinc-300 hover:text-white font-bold">-</button>
@@ -803,6 +959,10 @@
         </button>
       </div>
 
+      <div id="cart-reservation-banner" class="hidden px-4 py-2 bg-amber-500/15 border-b border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between">
+        <span class="flex items-center gap-1.5 font-semibold"><i data-lucide="timer" class="w-3.5 h-3.5 text-amber-400"></i> Stock reservado temporalmente:</span>
+        <span id="cart-reservation-timer" class="font-mono font-extrabold text-amber-300">15:00</span>
+      </div>
       <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
       <!-- UPSELL / COMPLEMENTA TU COMPRA -->
@@ -827,15 +987,54 @@
         <!-- MODO DE ENTREGA Y PAGO -->
         <div class="grid grid-cols-2 gap-2">
           <select id="cart-delivery-mode" class="p-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-amber-400">
-            <option value="delivery">🚚 Envío a domicilio</option>
+            <option value="delivery">🚚 Delivery Local (Código 6 dig.)</option>
+            <option value="agency">📦 Envío Nacional (MRW / Zoom / Tealca)</option>
             <option value="pickup">🏪 Retiro en tienda ($0)</option>
           </select>
           <select id="cart-payment-method" class="p-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white outline-none focus:border-amber-400">
             <option value="WhatsApp / Acordar">💬 WhatsApp / Acordar</option>
+            <option value="Pago Mixto (USD + Bs.)">🔀 Pago Mixto (USD + Bs.)</option>
             <option value="Pago Móvil">📱 Pago Móvil</option>
             <option value="Zelle / Binance">💵 Zelle / Binance</option>
             <option value="Pago Online (Tarjeta/PayPal)">💳 Tarjeta / PayPal</option>
           </select>
+        </div>
+
+        <!-- CALCULADORA DE PAGO MIXTO -->
+        <div id="mixed-payment-box" class="hidden p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 space-y-2 text-[11px]">
+          <p class="font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="calculator" class="w-3.5 h-3.5"></i> Calculadora de Pago Mixto</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-zinc-400 block">Efectivo ($ USD)</label>
+              <input type="number" id="mix-cash" min="0" step="0.01" value="0" class="w-full p-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] text-zinc-400 block">Zelle / Binance ($ USD)</label>
+              <input type="number" id="mix-digital" min="0" step="0.01" value="0" class="w-full p-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white outline-none" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-zinc-800">
+            <span class="text-zinc-300">Restante en Pago Móvil:</span>
+            <span id="mix-bs-remaining" class="font-extrabold text-emerald-300">Bs. 0.00</span>
+          </div>
+        </div>
+
+        <!-- PROTECCIÓN ANTIFRAUDE (PAGO PROTEGIDO / ESCROW) -->
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+          <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-300 cursor-pointer">
+            <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Pago Protegido (Custodia + PIN Entrega)</span>
+            <input type="checkbox" id="cart-escrow-enabled" checked class="accent-emerald-400" />
+          </label>
+          <p class="text-[10px] text-zinc-300">Se genera un <strong>PIN único</strong>. Solo entrégalo al vendedor cuando tengas el producto real en tus manos.</p>
+        </div>
+
+        <!-- MODO REGALO CÓMPLICE -->
+        <div class="p-2 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
+          <label class="flex items-center gap-2 text-[11px] font-semibold text-amber-200 cursor-pointer">
+            <input type="checkbox" id="cart-is-gift" class="accent-amber-400" />
+            <span>🎁 Es para regalo (generar Link Cómplice sin precio)</span>
+          </label>
+          <input type="text" id="cart-gift-note" placeholder="Dedicatoria secreta (opcional)..." class="hidden w-full p-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white outline-none focus:border-amber-400" />
         </div>
 
         <!-- CUPÓN -->
@@ -877,10 +1076,172 @@
         <p id="order-success-code" class="text-xs text-emerald-300 font-mono"></p>
         <p class="text-xs text-zinc-300">Envía el resumen por WhatsApp al negocio para coordinar el día y hora de entrega:</p>
         <div id="order-wa-buttons" class="space-y-2"></div>
+        <button type="button" id="btn-copy-gift-link" class="hidden w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs text-amber-200 font-extrabold flex items-center justify-center gap-1.5">
+          <i data-lucide="gift" class="w-4 h-4"></i> Copiar Link Cómplice (Sin Precio)
+        </button>
         <button type="button" id="btn-print-last-receipt" class="w-full py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs text-amber-300 font-bold flex items-center justify-center gap-1.5">
           <i data-lucide="printer" class="w-3.5 h-3.5"></i> Descargar / Imprimir Recibo PDF
         </button>
         <button type="button" id="btn-new-order" class="w-full py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300 font-semibold">Seguir explorando</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== BOTÓN FLOTANTE COMBINA TU SET ==================== -->
+  <button type="button" id="btn-open-combo-bar" class="hidden fixed bottom-5 left-5 z-40 px-4 py-2.5 rounded-full gold-gradient text-zinc-950 font-extrabold text-xs shadow-2xl flex items-center gap-2 hover:scale-105 transition">
+    <i data-lucide="sparkles" class="w-4 h-4"></i>
+    <span>Combina tu Set (<span id="combo-count-badge">0</span>/3)</span>
+  </button>
+
+  <!-- ==================== MODAL PROBADOR DE TAMAÑO REAL 1:1 ==================== -->
+  <div id="modal-size-tester" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-white flex items-center gap-2"><i data-lucide="ruler" class="w-5 h-5 text-amber-400"></i> Probador Tamaño Real 1:1</h3>
+        <button type="button" id="btn-close-size-tester" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5 text-xs">
+        <p class="text-zinc-300"><strong>Paso 1 (Calibración):</strong> Coloca una tarjeta de débito o cédula sobre el recuadro y ajusta el control hasta que coincida exactamente con su ancho real (85.6 mm):</p>
+        <div class="flex justify-center py-2">
+          <div id="calib-card-box" class="rounded-xl border-2 border-dashed border-amber-400 bg-amber-500/10 flex items-center justify-center text-[10px] font-bold text-amber-200 select-none" style="width:260px;height:164px;">
+            Tarjeta / Cédula (85.6 × 54 mm)
+          </div>
+        </div>
+        <input type="range" id="calib-slider" min="180" max="440" value="260" class="w-full accent-amber-400 cursor-pointer" />
+      </div>
+      <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/30 space-y-2 text-center">
+        <p class="text-xs font-bold text-amber-300" id="size-tester-label">Vista 1:1</p>
+        <p class="text-[11px] text-zinc-400">Pon tu muñeca o una pieza tuya al lado de la pantalla para comparar el tamaño real:</p>
+        <div id="size-tester-stage" class="min-h-[170px] flex items-center justify-center py-3 overflow-hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL MODO REVENDEDOR ==================== -->
+  <div id="modal-reseller" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-white flex items-center gap-2"><i data-lucide="briefcase" class="w-5 h-5 text-sky-400"></i> Modo Revendedor</h3>
+        <button type="button" id="btn-close-reseller" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400">Oculta el nombre de la tienda original, suma tu margen de ganancia y descarga una imagen lista para tus estados de WhatsApp.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tu Nombre / Marca *</label>
+          <input type="text" id="reseller-brand" placeholder="Ej. LuxShop Carlos" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-sky-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tu WhatsApp</label>
+            <input type="tel" id="reseller-wa" placeholder="58412..." class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Tu Margen (%)</label>
+            <input type="number" id="reseller-margin" min="0" max="200" value="20" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-amber-300 font-bold outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
+          <span class="text-zinc-400">Precio final para tu cliente:</span>
+          <span id="reseller-final-price" class="text-lg font-extrabold gold-text">$0.00</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-reseller-copy-text" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold">📋 Copiar Texto</button>
+          <button type="button" id="btn-reseller-download-img" class="py-2.5 px-3 rounded-xl gold-gradient text-zinc-950 font-extrabold">🖼️ Descargar Imagen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL REGALO CÓMPLICE ==================== -->
+  <div id="modal-gift-reveal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 text-center animate-fade-up border border-amber-400/40">
+      <div class="w-14 h-14 rounded-2xl gold-gradient text-zinc-950 flex items-center justify-center mx-auto shadow-lg">
+        <i data-lucide="gift" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-luxury text-2xl font-bold text-white">¡Tienes un Regalo Reservado!</h3>
+      <p id="gift-reveal-note" class="text-xs text-amber-200 italic"></p>
+      <div id="gift-reveal-items" class="space-y-2 text-left text-xs"></div>
+      <form id="gift-confirm-form" class="space-y-2.5 text-left text-xs pt-2 border-t border-zinc-800">
+        <p class="text-zinc-300 font-semibold">Confirma tu talla, color favorito y dirección para enviártelo (el precio es secreto):</p>
+        <input type="text" id="gift-pref-size" placeholder="Talla / medida preferida (ej. 42mm, 55cm)" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none" />
+        <input type="text" id="gift-pref-color" placeholder="Color favorito" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none" />
+        <input type="text" id="gift-pref-address" required placeholder="Dirección de entrega *" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none" />
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-zinc-950 font-extrabold text-sm">Confirmar mi Regalo</button>
+      </form>
+      <button type="button" id="btn-close-gift-reveal" class="text-xs text-zinc-400 underline">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PERFIL VERIFICADO DE COMPRADOR ==================== -->
+  <div id="modal-buyer-profile" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-white flex items-center gap-2"><i data-lucide="user-check" class="w-5 h-5 text-emerald-400"></i> Mi Perfil de Comprador</h3>
+        <button type="button" id="btn-close-buyer-profile" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400">Guarda tus datos verificados y ubicación GPS para comprar en 1 clic con máxima seguridad.</p>
+      <form id="buyer-profile-form" class="space-y-3 text-xs">
+        <input type="text" id="bp-name" required placeholder="Nombre y apellido real *" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-amber-400" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="text" id="bp-id" required placeholder="Cédula de Identidad *" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-amber-400" />
+          <input type="tel" id="bp-phone" required placeholder="WhatsApp *" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-amber-400" />
+        </div>
+        <input type="text" id="bp-address" required placeholder="Dirección exacta de entrega *" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none focus:border-amber-400" />
+        <button type="button" id="btn-bp-gps" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-300 font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> <span id="bp-gps-label">Guardar mi Ubicación GPS</span>
+        </button>
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-zinc-950 font-extrabold text-sm">Guardar Perfil Verificado</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL REPORTAR TIENDA / FRAUDE ==================== -->
+  <div id="modal-report-store" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 space-y-4 animate-fade-up border border-rose-500/30">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-rose-300 flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5"></i> Reportar Tienda</h3>
+        <button type="button" id="btn-close-report" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-300">Si detectas productos falsos, precios engañosos o intento de estafa en <strong id="report-store-name" class="text-white"></strong>, repórtalo. Con 3 reportes la tienda se suspende automáticamente.</p>
+      <form id="report-store-form" class="space-y-3 text-xs">
+        <select id="report-reason" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none">
+          <option value="Producto falso o fotos robadas">Producto falso o fotos robadas</option>
+          <option value="No entregó el pedido tras pagar">No entregó el pedido tras pagar</option>
+          <option value="Datos de ubicación o identidad falsos">Datos de ubicación o identidad falsos</option>
+          <option value="Otro motivo grave">Otro motivo grave</option>
+        </select>
+        <textarea id="report-details" rows="3" required placeholder="Describe lo ocurrido (fecha, comprobante, # pedido o detalle)..." class="w-full p-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white outline-none resize-none"></textarea>
+        <div id="report-legal-dossier" class="hidden p-3 rounded-xl bg-zinc-950 border border-rose-500/40 space-y-2 text-[11px]">
+          <p class="font-bold text-rose-300 flex items-center gap-1.5"><i data-lucide="file-warning" class="w-4 h-4"></i> Expediente de Denuncia (Autoridades)</p>
+          <pre id="report-legal-text" class="whitespace-pre-wrap text-[10px] text-zinc-300 font-mono max-h-32 overflow-y-auto"></pre>
+          <button type="button" id="btn-copy-legal-dossier" class="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-bold">Copiar Expediente para Denuncia</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">Enviar Reporte y Generar Expediente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL COMBINA TU SET (OUTFIT BUILDER) ==================== -->
+  <div id="modal-combo-builder" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-luxury text-lg font-bold text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i> Combina tu Set (-5% Combo)</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-combo-bg-toggle" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-[11px] font-semibold text-zinc-200">Fondo Claro/Oscuro</button>
+          <button type="button" id="btn-close-combo" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="combo-stage" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 min-h-[180px]"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800 text-xs">
+        <div>
+          <span class="text-zinc-400 block">Total Set (5% dto. al llevar 2+ piezas):</span>
+          <span id="combo-total-price" class="text-xl font-extrabold gold-text">$0.00</span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="btn-clear-combo" class="px-3 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-semibold">Limpiar</button>
+          <button type="button" id="btn-add-combo-cart" class="px-4 py-2.5 rounded-xl gold-gradient text-zinc-950 font-extrabold">Agregar Set al Carrito</button>
+        </div>
       </div>
     </div>
   </div>
@@ -919,7 +1280,10 @@
             onlinePayUrl: '',
             payments: ['Pago Móvil', 'Efectivo $', 'Binance / USDT', 'Zelle'],
             coupons: [{ code: 'VIP10', percent: 10 }],
-            logoUrl: ''
+            logoUrl: '',
+            reports: [],
+            suspended: false,
+            kyc: { status: 'Verificado KYC', fullName: 'Aurelia Atelier C.A.', idNumber: 'J-50123456-0', address: 'Caraballeda, La Guaira', gps: { lat: 10.612, lng: -66.852 }, social: '@aurelia.atelier', verifiedAt: '2026-12-01' }
           },
           {
             id: 'store_vertice',
@@ -932,7 +1296,10 @@
             bcvRate: 52.5,
             payments: ['Pago Móvil', 'Efectivo $', 'Binance / USDT'],
             coupons: [],
-            logoUrl: ''
+            logoUrl: '',
+            reports: [],
+            suspended: false,
+            kyc: { status: 'Verificado KYC', fullName: 'Vértice Óptica S.R.L.', idNumber: 'J-40987654-3', address: 'Macuto, La Guaira', gps: { lat: 10.604, lng: -66.891 }, social: '@vertice.optica', verifiedAt: '2026-12-01' }
           }
         ],
         products: [
@@ -1039,6 +1406,16 @@
       let draftReviewPhoto = '';
       let lastCreatedOrders = [];
       let trackingOrderIdFilter = null;
+      let giftOrderIdFilter = null;
+      let comboProductIds = [];
+      let comboLightBg = false;
+      let cartReservationEndsAt = null;
+      let cartTimerInterval = null;
+      let pxPerMm = 3.04;
+      let regIdPhotoData = '';
+      let regSelfiePhotoData = '';
+      let regGpsCoords = null;
+      let reportTargetStoreId = null;
 
       const CURRENCY_RATES = { USD: 1, EUR: 0.92, COP: 4150, MXN: 20.1 };
       const I18N = {
@@ -1139,13 +1516,21 @@
           if (orderParam) {
             trackingOrderIdFilter = orderParam;
           }
+          const giftParam = params.get('regalo') || (hash.startsWith('#regalo=') ? hash.slice(8) : '');
+          if (giftParam) {
+            giftOrderIdFilter = giftParam;
+          }
+        } catch (_) {}
+        try {
+          const savedPx = parseFloat(localStorage.getItem('aurelia_px_per_mm'));
+          if (savedPx > 1.5 && savedPx < 8) pxPerMm = savedPx;
         } catch (_) {}
         return state;
       }
 
       function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.refreshIcons();
+          window.lucide.createIcons();
         }
       }
 
@@ -1332,8 +1717,20 @@
           shareBtn.classList.remove('hidden');
           backBtn.classList.toggle('hidden', isReadOnlyClientLink);
 
-          document.getElementById('hero-badge').innerHTML = `<i data-lucide="store" class="w-3.5 h-3.5"></i> Tienda Oficial`;
+          const isIndep = activeStore.sellerType === 'independent';
+          document.getElementById('hero-badge').innerHTML = isIndep
+            ? `<i data-lucide="user-check" class="w-3.5 h-3.5"></i> Vendedor Independiente`
+            : `<i data-lucide="store" class="w-3.5 h-3.5"></i> Tienda Física Oficial`;
           document.getElementById('hero-readonly-pill').classList.remove('hidden');
+          const kycAddr = activeStore.kyc && activeStore.kyc.address ? activeStore.kyc.address : '';
+          const kycGps = activeStore.kyc && activeStore.kyc.gps ? activeStore.kyc.gps : null;
+          const mapLink = (!isIndep && kycGps)
+            ? ` <a href="https://www.google.com/maps?q=${kycGps.lat},${kycGps.lng}" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 ml-1">📍 Ver Mapa</a>`
+            : (isIndep && kycAddr ? ` • Zona: ${escapeHtml(kycAddr.split(',').slice(-2).join(',').trim())}` : '');
+          document.getElementById('hero-readonly-pill').innerHTML = activeStore.kyc && activeStore.kyc.status
+            ? `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${escapeHtml(activeStore.kyc.status)}${mapLink}`
+            : `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verificado${mapLink}`;
+          document.getElementById('btn-report-store-hero').classList.remove('hidden');
           document.getElementById('hero-title').innerHTML = `${escapeHtml(activeStore.name)} <span class="gold-text">Colección Exclusiva</span>`;
           document.getElementById('hero-desc').textContent = activeStore.slogan || 'Explora nuestras piezas con fotos y videos reales.';
           document.getElementById('hero-stats-label').textContent = 'Piezas en esta tienda';
@@ -1345,7 +1742,7 @@
         } else {
           logoCont.textContent = 'A';
           hTitle.textContent = 'Aurelia Market';
-          hSub.textContent = 'Relojes, cadenas, lentes y joyería de múltiples negocios';
+          hSub.textContent = 'Ropa, zapatos, relojes, cadenas, tecnología y más';
           document.title = 'Aurelia Market — Marketplace de Lujo';
           storesSection.classList.remove('hidden');
           backBtn.classList.add('hidden');
@@ -1353,6 +1750,7 @@
 
           document.getElementById('hero-badge').innerHTML = `<i data-lucide="gem" class="w-3.5 h-3.5"></i> Vitrina Multitienda`;
           document.getElementById('hero-readonly-pill').classList.add('hidden');
+          document.getElementById('btn-report-store-hero').classList.add('hidden');
           document.getElementById('hero-title').innerHTML = `Descubre piezas únicas de <span class="gold-text">los mejores negocios</span>`;
           document.getElementById('hero-desc').textContent = 'Explora fotos y videos reales de todas las tiendas, elige tu color favorito, guarda tus piezas preferidas y coordina tu entrega directo con cada dueño.';
           document.getElementById('hero-stats-label').textContent = 'Publicaciones activas';
@@ -1386,7 +1784,7 @@
       function renderStoresStrip() {
         const strip = document.getElementById('stores-strip');
         if (!strip) return;
-        strip.innerHTML = appState.stores.map(s => {
+        strip.innerHTML = appState.stores.filter(s => !s.suspended).map(s => {
           const count = appState.products.filter(p => p.storeId === s.id && p.active !== false).length;
           const logoHtml = s.logoUrl
             ? `<img src="${escapeHtml(s.logoUrl)}" class="w-full h-full object-cover" alt="${escapeHtml(s.name)}" />`
@@ -1405,7 +1803,7 @@
       }
 
       function renderCategories() {
-        const cats = ['Todos', 'Relojes', 'Cadenas', 'Lentes', 'Joyas', 'Accesorios'];
+        const cats = ['Todos', 'Relojes', 'Cadenas', 'Lentes', 'Joyas', 'Zapatos', 'Camisas', 'Pantalones & Shorts', 'Tecnología', 'Hogar', 'Accesorios', 'Otros'];
         const cont = document.getElementById('category-pills');
         if (!cont) return;
         cont.innerHTML = cats.map(c => {
@@ -1418,6 +1816,8 @@
         const q = searchQuery.trim().toLowerCase();
         let list = appState.products.filter(p => {
           if (p.active === false) return false;
+          const st = getStoreById(p.storeId);
+          if (st && st.suspended) return false;
           if (activeStoreId && p.storeId !== activeStoreId) return false;
           if (filterOffersOnly && !(p.oldPrice && p.oldPrice > p.price)) return false;
           if (filterFavsOnly && !appState.favorites.includes(p.id)) return false;
@@ -1431,6 +1831,27 @@
         else if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
         else if (sortBy === 'video') list.sort((a, b) => (b.videoUrl ? 1 : 0) - (a.videoUrl ? 1 : 0));
         else if (sortBy === 'rating') list.sort((a, b) => parseFloat(getProductRating(b).avg) - parseFloat(getProductRating(a).avg));
+        else {
+          const promoTier = (p) => {
+            if (!p.isPromoted) return 0;
+            const pl = p.promoPlan || '';
+            if (pl.includes('15 días')) return 3;
+            if (pl.includes('7 días')) return 2;
+            return 1;
+          };
+          const sessionSeed = Math.floor(Date.now() / 60000);
+          const rotScore = (p) => {
+            let h = sessionSeed;
+            for (let i = 0; i < p.id.length; i++) h = (h * 31 + p.id.charCodeAt(i)) % 997;
+            return h;
+          };
+          list.sort((a, b) => {
+            const ta = promoTier(a), tb = promoTier(b);
+            if (tb !== ta) return tb - ta;
+            if (ta > 0) return rotScore(b) - rotScore(a);
+            return 0;
+          });
+        }
         return list;
       }
 
@@ -1462,6 +1883,7 @@
               <div class="relative aspect-square bg-zinc-900 overflow-hidden cursor-pointer" data-open-detail="${p.id}">
                 ${photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />` : `<div class="w-full h-full flex items-center justify-center text-zinc-600 text-xs">Sin foto</div>`}
                 <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  ${p.isPromoted ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-extrabold shadow">🚀 Patrocinado</span>` : ''}
                   ${p.badge ? `<span class="px-2.5 py-1 rounded-full bg-zinc-950/85 border border-amber-400/40 text-amber-300 text-[10px] font-bold">${escapeHtml(p.badge)}</span>` : ''}
                 </div>
                 <div class="absolute top-3 right-3 flex items-center gap-1.5">
@@ -1499,9 +1921,14 @@
                     </div>
                     <span class="text-[10px] ${p.stock > 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${p.stock > 0 ? `Stock: ${p.stock}` : 'Agotado'}</span>
                   </div>
-                  <button type="button" data-open-detail="${p.id}" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-amber-500/30 text-amber-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Elegir color y agregar
-                  </button>
+                  <div class="flex gap-1.5">
+                    <button type="button" data-open-detail="${p.id}" class="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-amber-500 hover:text-zinc-950 border border-amber-500/30 text-amber-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                      <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Elegir y agregar
+                    </button>
+                    <button type="button" data-toggle-combo="${p.id}" class="px-2.5 py-2.5 rounded-xl border text-xs font-bold transition ${comboProductIds.includes(p.id) ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300'}" title="Combinar en tu Set">
+                      ✨
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1655,6 +2082,7 @@
         const existing = cart.find(i => i.productId === productId && i.colorName === chosenColor.name && (i.sizeName || 'Única') === chosenSize);
         if (existing) existing.qty = Math.min(prod.stock, existing.qty + qty);
         else cart.push({ productId, storeId: prod.storeId, qty: Math.min(prod.stock, qty), colorName: chosenColor.name, colorHex: chosenColor.hex, sizeName: chosenSize });
+        startCartReservation();
         updateCartUI();
         showToast(`${prod.name} (${chosenSize} • ${chosenColor.name}) agregado`, 'success');
       }
@@ -1720,11 +2148,21 @@
         }).join('');
 
         const primaryStore = cart[0] ? getStoreById(cart[0].storeId) : appState.stores[0];
+        const deliveryMode = document.getElementById('cart-delivery-mode') ? document.getElementById('cart-delivery-mode').value : 'delivery';
+        const subByStore = {};
+        cart.forEach(item => {
+          const p = appState.products.find(x => x.id === item.productId);
+          if (p) subByStore[p.storeId] = (subByStore[p.storeId] || 0) + (p.price * item.qty);
+        });
+        let shipCost = 0;
+        Object.keys(subByStore).forEach(sid => {
+          const st = getStoreById(sid);
+          const fMin = (st && typeof st.freeShippingMin === 'number') ? st.freeShippingMin : 120;
+          const sFee = (st && typeof st.shippingFee === 'number') ? st.shippingFee : 5;
+          if (deliveryMode !== 'pickup' && subByStore[sid] < fMin && sFee > 0) shipCost += sFee;
+        });
         const freeMin = (primaryStore && typeof primaryStore.freeShippingMin === 'number') ? primaryStore.freeShippingMin : 120;
         const baseShipFee = (primaryStore && typeof primaryStore.shippingFee === 'number') ? primaryStore.shippingFee : 5;
-        const deliveryMode = document.getElementById('cart-delivery-mode') ? document.getElementById('cart-delivery-mode').value : 'delivery';
-        const isFreeShip = deliveryMode === 'pickup' || subtotal >= freeMin || baseShipFee === 0;
-        const shipCost = isFreeShip ? 0 : baseShipFee;
 
         const shipMsg = document.getElementById('cart-shipping-msg');
         const shipCostEl = document.getElementById('cart-shipping-cost');
@@ -1781,6 +2219,7 @@
         }
         total += shipCost;
         document.getElementById('cart-total-val').textContent = formatPrice(total, primaryStore);
+        updateMixedPaymentCalc(total, primaryStore);
         refreshIcons();
       }
 
@@ -1875,6 +2314,7 @@
         renderOwnerProducts(myProducts, loggedStore);
         renderOwnerOrders(myOrders, loggedStore);
         renderOwnerCoupons(loggedStore);
+        if (typeof syncPromoProductSelect === 'function') syncPromoProductSelect(loggedStore);
         renderOwnerAnalytics(loggedStore, myProducts, myOrders);
         fillSettingsForm(loggedStore);
         refreshIcons();
@@ -1987,7 +2427,11 @@
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
                 <span class="text-sm font-extrabold gold-text">Total: $${(o.total || 0).toFixed(2)}</span>
-                ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Coordinar día/hora por WhatsApp</a>` : ''}
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-driver-link="${o.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-bold">🛵 Enlace Repartidor</button>
+                  <button type="button" data-open-driver="${o.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold">🔐 Validar Código</button>
+                  ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>` : ''}
+                </div>
               </div>
             </div>
           `;
@@ -2111,6 +2555,17 @@
         });
         renderLogoInto(document.getElementById('settings-logo-preview'), store);
         document.getElementById('share-link-preview').value = buildStoreShareUrl(store);
+        const kycEl = document.getElementById('settings-kyc-summary');
+        if (kycEl) {
+          const k = store.kyc || {};
+          const gpsStr = k.gps ? `${k.gps.lat.toFixed(5)}, ${k.gps.lng.toFixed(5)}` : 'Sin capturar';
+          kycEl.innerHTML = `
+            <p><strong>Estado:</strong> <span class="text-emerald-400">${escapeHtml(k.status || 'Pendiente')}</span></p>
+            <p><strong>Titular:</strong> ${escapeHtml(k.fullName || store.name)} • <strong>ID/RIF:</strong> ${escapeHtml(k.idNumber || 'No registrado')}</p>
+            <p><strong>Dirección:</strong> ${escapeHtml(k.address || 'No registrada')}</p>
+            <p><strong>GPS:</strong> ${escapeHtml(gpsStr)} • <strong>Reportes:</strong> ${(store.reports || []).length}/3</p>
+          `;
+        }
       }
 
       // GENERADOR DE TARJETA PARA ESTADOS DE WHATSAPP / INSTAGRAM
@@ -2242,6 +2697,12 @@
           renderProductsGrid();
           return;
         }
+        const comboBtn = e.target.closest('[data-toggle-combo]');
+        if (comboBtn) {
+          e.stopPropagation();
+          toggleComboProduct(comboBtn.getAttribute('data-toggle-combo'));
+          return;
+        }
         const storeBtn = e.target.closest('[data-open-store]');
         if (storeBtn) { e.stopPropagation(); openIndividualStore(storeBtn.getAttribute('data-open-store')); return; }
         const detBtn = e.target.closest('[data-open-detail]');
@@ -2313,16 +2774,22 @@
           cont.innerHTML = list.map(o => {
             const idxStage = stages.indexOf(o.status);
             const stepPct = idxStage >= 0 ? Math.round(((idxStage + 1) / stages.length) * 100) : 15;
+            const escrowBadge = o.escrowProtected
+              ? `<div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-[11px]"><span class="text-emerald-300 font-semibold">🛡️ ${escapeHtml(o.escrowStatus || 'En Custodia Antifraude')}</span><span class="font-mono font-extrabold text-white bg-zinc-950 px-2 py-0.5 rounded border border-emerald-500/40">PIN: ${escapeHtml(o.deliveryPin || '0000')}</span></div>`
+              : '';
             return `
             <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
               <div class="flex justify-between font-bold"><span class="text-amber-300 font-mono">${escapeHtml(o.id)}</span><span class="text-emerald-400">${escapeHtml(o.status)}</span></div>
               <p class="text-white font-semibold">${escapeHtml(o.storeName)}${o.trackingCode ? ` • <span class="text-amber-300 font-mono text-[11px]">Guía: ${escapeHtml(o.trackingCode)}</span>` : ''}</p>
+              ${escrowBadge}
               <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full gold-gradient" style="width:${stepPct}%"></div></div>
               <p class="text-zinc-400">${o.items.map(i => `${i.qty}x ${escapeHtml(i.name)} (${escapeHtml(i.sizeName || 'Única')} • ${escapeHtml(i.colorName)})`).join(', ')}</p>
-              <div class="flex items-center justify-between pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <p class="text-amber-200 font-bold">Total: $${(o.total || 0).toFixed(2)}</p>
-                <div class="flex gap-1.5">
-                  <button type="button" data-print-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-semibold text-[11px]">🖨️ Recibo PDF</button>
+                <div class="flex flex-wrap gap-1.5">
+                  ${o.escrowProtected && o.status !== 'Entregado' ? `<button type="button" data-confirm-delivery="${o.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-semibold text-[11px]">✓ Confirmar Recibido</button>` : ''}
+                  <button type="button" data-dispute-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold text-[11px]">🚨 Reportar</button>
+                  <button type="button" data-print-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-semibold text-[11px]">🖨️ PDF</button>
                   <button type="button" data-copy-track="${o.id}" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-[11px]">🔗 Rastreo</button>
                 </div>
               </div>
@@ -2345,6 +2812,8 @@
       document.getElementById('buyer-orders-list').addEventListener('click', (e) => {
         const pr = e.target.closest('[data-print-order]');
         const cp = e.target.closest('[data-copy-track]');
+        const cf = e.target.closest('[data-confirm-delivery]');
+        const dp = e.target.closest('[data-dispute-order]');
         if (pr) {
           const ord = appState.orders.find(x => x.id === pr.getAttribute('data-print-order'));
           if (ord) printOrderReceipt(ord);
@@ -2352,6 +2821,23 @@
           const id = cp.getAttribute('data-copy-track');
           const base = window.location.href.split('#')[0].split('?')[0];
           copyToClipboard(`${base}#pedido=${id}`, `Enlace de rastreo ${id} copiado`);
+        } else if (cf) {
+          const ord = appState.orders.find(x => x.id === cf.getAttribute('data-confirm-delivery'));
+          if (ord) {
+            ord.status = 'Entregado';
+            ord.escrowStatus = 'Liberado (Entrega Confirmada)';
+            saveState();
+            document.getElementById('btn-open-buyer-orders').click();
+            showToast(`Entrega confirmada para ${ord.id}. Pago liberado.`, 'success');
+          }
+        } else if (dp) {
+          const ord = appState.orders.find(x => x.id === dp.getAttribute('data-dispute-order'));
+          if (ord) {
+            ord.escrowStatus = 'CONGELADO EN DISPUTA';
+            saveState();
+            document.getElementById('modal-buyer-orders').classList.add('hidden');
+            openReportModal(ord.storeId, ord.id);
+          }
         }
       });
       document.getElementById('cart-upsell-list').addEventListener('click', (e) => {
@@ -2423,11 +2909,29 @@
           const shipFee = (store && typeof store.shippingFee === 'number') ? store.shippingFee : 5;
           const appliedShip = (deliveryMode === 'pickup' || total >= freeMin || shipFee === 0) ? 0 : shipFee;
           total += appliedShip;
+          const isGift = document.getElementById('cart-is-gift') && document.getElementById('cart-is-gift').checked;
+          const giftNote = document.getElementById('cart-gift-note') ? document.getElementById('cart-gift-note').value.trim() : '';
+          let payExtra = '';
+          if (paymentMethod.includes('Mixto')) {
+            const csh = parseFloat(document.getElementById('mix-cash').value) || 0;
+            const dig = parseFloat(document.getElementById('mix-digital').value) || 0;
+            const bsRem = document.getElementById('mix-bs-remaining').textContent;
+            payExtra = ` [Efectivo: $${csh.toFixed(2)}, Digital: $${dig.toFixed(2)}, Pago Móvil: ${bsRem}]`;
+          }
+          const escrowProtected = document.getElementById('cart-escrow-enabled') ? document.getElementById('cart-escrow-enabled').checked : true;
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let rawTok = '';
+          for (let i = 0; i < 6; i++) rawTok += chars[Math.floor(Math.random() * chars.length)];
+          const deliveryPin = `${rawTok.slice(0,3)}-${rawTok.slice(3)}`;
           const order = {
             id: 'PED-' + Math.floor(100000 + Math.random() * 900000),
             storeId, storeName: store ? store.name : 'Tienda',
-            customerName: cName, customerPhone: cPhone, customerAddress: cAddress, customerNotes: cNotes,
-            deliveryMode, paymentMethod, trackingCode: '',
+            customerName: cName, customerPhone: cPhone, customerAddress: cAddress,
+            customerNotes: (cNotes + payExtra).trim(),
+            deliveryMode, paymentMethod: paymentMethod + payExtra, trackingCode: '',
+            isGift, giftNote,
+            escrowProtected, deliveryPin, pinAttempts: 0, pinLocked: false,
+            escrowStatus: escrowProtected ? (deliveryMode === 'agency' ? 'En Custodia (Esperando Guía Agencia)' : 'En Custodia (Esperando Entrega)') : 'Pago Directo',
             items: orderItems, total, status: 'Pendiente por coordinar', createdAt: new Date().toLocaleString('es-VE')
           };
           appState.orders.unshift(order);
@@ -2441,6 +2945,11 @@
         document.getElementById('checkout-form').classList.add('hidden');
         document.getElementById('order-success-box').classList.remove('hidden');
         document.getElementById('order-success-code').textContent = createdOrders.map(x => `${x.order.storeName}: ${x.order.id}`).join(' • ');
+        const giftBtn = document.getElementById('btn-copy-gift-link');
+        if (giftBtn) {
+          const hasGift = createdOrders.some(x => x.order.isGift);
+          giftBtn.classList.toggle('hidden', !hasGift);
+        }
 
         document.getElementById('order-wa-buttons').innerHTML = createdOrders.map(({ order, store }) => {
           const phone = (store && store.whatsapp ? store.whatsapp : '').replace(/\D/g, '');
@@ -2495,18 +3004,81 @@
         const f = e.target.files[0]; if (!f) return;
         try { regLogoData = await compressImageFile(f, 400, 0.85); document.getElementById('reg-logo-label').textContent = 'Logo cargado ✓'; } catch (_) {}
       });
+      document.getElementById('reg-id-photo').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { regIdPhotoData = await compressImageFile(f, 500, 0.75); document.getElementById('reg-id-photo-label').textContent = 'Cédula cargada ✓'; } catch (_) {}
+      });
+      document.getElementById('reg-selfie-photo').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { regSelfiePhotoData = await compressImageFile(f, 500, 0.75); document.getElementById('reg-selfie-label').textContent = 'Selfie cargada ✓'; } catch (_) {}
+      });
+      document.getElementById('btn-reg-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('Tu navegador no soporta GPS.', 'error'); return; }
+        document.getElementById('reg-gps-label').textContent = 'Obteniendo GPS...';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            regGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById('reg-gps-label').textContent = `GPS Listo (${regGpsCoords.lat.toFixed(4)}, ${regGpsCoords.lng.toFixed(4)}) ✓`;
+            showToast('Ubicación GPS capturada con éxito', 'success');
+          },
+          () => {
+            document.getElementById('reg-gps-label').textContent = 'Capturar Ubicación GPS *';
+            showToast('Activa el permiso de ubicación en tu navegador para continuar.', 'error');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      let regProofPhotoData = '';
+      const dailyVerificationCode = `AUR-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${Math.floor(100+Math.random()*899)}`;
+      if (document.getElementById('reg-daily-code')) {
+        document.getElementById('reg-daily-code').textContent = dailyVerificationCode;
+        document.getElementById('reg-daily-code-text').textContent = dailyVerificationCode;
+      }
+      document.getElementById('reg-seller-type').addEventListener('change', (e) => {
+        const isIndep = e.target.value === 'independent';
+        document.getElementById('reg-independent-proof-box').classList.toggle('hidden', !isIndep);
+        document.getElementById('reg-store-name-label').textContent = isIndep ? 'Nombre Comercial o Alias *' : 'Nombre del negocio *';
+        document.getElementById('reg-store-name').placeholder = isIndep ? 'Ej. Carlos Imports / Revendedor' : 'Ej. Joyería Caribe Gold';
+        document.getElementById('reg-address-label').textContent = isIndep ? 'Zona de despacho / Residencia exacta *' : 'Dirección física exacta *';
+      });
+      document.getElementById('reg-proof-photo').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { regProofPhotoData = await compressImageFile(f, 500, 0.75); document.getElementById('reg-proof-label').textContent = 'Prueba en mano cargada ✓'; } catch (_) {}
+      });
       document.getElementById('owner-register-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const sellerType = document.getElementById('reg-seller-type').value;
         const name = document.getElementById('reg-store-name').value.trim();
+        const fullName = document.getElementById('reg-full-name').value.trim();
+        const idNumber = document.getElementById('reg-id-number').value.trim().toUpperCase();
+        const address = document.getElementById('reg-address').value.trim();
+        const social = document.getElementById('reg-social').value.trim();
         const email = document.getElementById('reg-email').value.trim().toLowerCase();
         const pass = document.getElementById('reg-password').value;
         const wa = document.getElementById('reg-whatsapp').value.trim();
-        if (appState.stores.some(s => s.ownerEmail.toLowerCase() === email)) { showToast('Ese correo ya tiene un negocio registrado.', 'error'); return; }
+        const bl = appState.fraudBlacklist || { idNumbers: [], emails: [], whatsapps: [] };
+        if (bl.idNumbers.includes(idNumber) || bl.emails.includes(email) || bl.whatsapps.includes(wa)) {
+          showToast('Acceso denegado: esta Cédula/RIF, correo o WhatsApp está bloqueado por fraude.', 'error');
+          return;
+        }
+        if (appState.stores.some(s => s.ownerEmail.toLowerCase() === email)) { showToast('Ese correo ya tiene una cuenta registrada.', 'error'); return; }
+        if (appState.stores.some(s => s.kyc && (s.kyc.idNumber || '').toUpperCase() === idNumber)) { showToast('Esa Cédula / RIF ya está registrada en otra cuenta.', 'error'); return; }
+        if (!regIdPhotoData || !regSelfiePhotoData) { showToast('Debes subir la foto de tu cédula y la selfie sosteniéndola.', 'error'); return; }
+        if (sellerType === 'independent' && !regProofPhotoData) { showToast('Como vendedor sin tienda física, sube la foto sosteniendo tu producto + código.', 'error'); return; }
+        if (!regGpsCoords) { showToast('Debes capturar tu ubicación GPS exacta para verificar tu cuenta.', 'error'); return; }
         const baseSlug = slugify(name);
         const slug = appState.stores.some(s => s.slug === baseSlug) ? `${baseSlug}-${Math.floor(100 + Math.random() * 899)}` : baseSlug;
-        const newStore = { id: 'store_' + Date.now(), slug, ownerEmail: email, passwordHash: pass, name, slogan: 'Catálogo oficial de piezas exclusivas', whatsapp: wa, bcvRate: 52.5, payments: ['Pago Móvil', 'Efectivo $'], coupons: [], logoUrl: regLogoData || '' };
-        appState.stores.push(newStore); appState.session = { ownerStoreId: newStore.id }; regLogoData = '';
-        saveState(); showToast(`¡Negocio "${name}" creado!`, 'success'); renderStoresStrip(); renderOwnerSection();
+        const newStore = {
+          id: 'store_' + Date.now(), slug, sellerType, ownerEmail: email, passwordHash: pass, name,
+          slogan: sellerType === 'independent' ? 'Vendedor Independiente Verificado (KYC + Prueba en Mano + Pago Protegido)' : 'Tienda física verificada con identidad y ubicación GPS',
+          whatsapp: wa, bcvRate: 52.5,
+          payments: ['Pago Móvil', 'Efectivo $'], coupons: [], logoUrl: regLogoData || '',
+          reports: [], suspended: false, maxListings: sellerType === 'independent' ? 5 : 999,
+          kyc: { status: sellerType === 'independent' ? 'Independiente Verificado' : 'Verificado KYC', fullName, idNumber, idPhoto: regIdPhotoData, selfiePhoto: regSelfiePhotoData, proofPhoto: regProofPhotoData, dailyCode: dailyVerificationCode, address, gps: regGpsCoords, social, verifiedAt: new Date().toISOString().slice(0, 10) }
+        };
+        appState.stores.push(newStore); appState.session = { ownerStoreId: newStore.id };
+        regLogoData = ''; regIdPhotoData = ''; regSelfiePhotoData = ''; regProofPhotoData = ''; regGpsCoords = null;
+        saveState(); showToast(`¡Cuenta "${name}" verificada y creada!`, 'success'); renderStoresStrip(); renderOwnerSection();
       });
       document.getElementById('btn-logout-owner').addEventListener('click', () => { appState.session = { ownerStoreId: null }; saveState(); renderOwnerSection(); });
       document.getElementById('btn-preview-my-store').addEventListener('click', () => { const s = getLoggedStore(); if (s) openIndividualStore(s.id); });
@@ -2605,6 +3177,13 @@
           videoUrl: finalVideo,
           reviews: existing && Array.isArray(existing.reviews) ? existing.reviews : []
         };
+        if (!editId && store.sellerType === 'independent') {
+          const activeCount = appState.products.filter(p => p.storeId === store.id).length;
+          if (activeCount >= (store.maxListings || 5)) {
+            showToast('Límite inicial de seguridad: vendedores independientes pueden publicar hasta 5 piezas activas inicialmente.', 'error');
+            return;
+          }
+        }
         if (editId) {
           const idx = appState.products.findIndex(p => p.id === editId && p.storeId === store.id);
           if (idx !== -1) appState.products[idx] = prodData;
@@ -2786,6 +3365,467 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${s.slug}-catalogo.json`; a.click();
       });
 
+
+      // ==================== NUEVAS FUNCIONES AVANZADAS ====================
+      function startCartReservation() {
+        cartReservationEndsAt = Date.now() + 15 * 60 * 1000;
+        const banner = document.getElementById('cart-reservation-banner');
+        if (banner) banner.classList.remove('hidden');
+        if (cartTimerInterval) clearInterval(cartTimerInterval);
+        cartTimerInterval = setInterval(() => {
+          const bannerEl = document.getElementById('cart-reservation-banner');
+          const timerEl = document.getElementById('cart-reservation-timer');
+          if (!cart.length || !cartReservationEndsAt) {
+            if (bannerEl) bannerEl.classList.add('hidden');
+            clearInterval(cartTimerInterval);
+            return;
+          }
+          const rem = Math.max(0, cartReservationEndsAt - Date.now());
+          const m = String(Math.floor(rem / 60000)).padStart(2, '0');
+          const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+          if (timerEl) timerEl.textContent = `${m}:${s}`;
+          if (rem === 0) {
+            clearInterval(cartTimerInterval);
+            showToast('Tu reserva temporal expiró; verifica disponibilidad antes de pagar.', 'info');
+          }
+        }, 1000);
+      }
+
+      function updateMixedPaymentCalc(totalUsd, store) {
+        const box = document.getElementById('mixed-payment-box');
+        const sel = document.getElementById('cart-payment-method');
+        if (!box || !sel) return;
+        const isMixed = sel.value.includes('Mixto');
+        box.classList.toggle('hidden', !isMixed);
+        if (!isMixed) return;
+        const cash = parseFloat(document.getElementById('mix-cash').value) || 0;
+        const dig = parseFloat(document.getElementById('mix-digital').value) || 0;
+        const remUsd = Math.max(0, totalUsd - cash - dig);
+        const rate = (store && store.bcvRate) ? store.bcvRate : 52.5;
+        document.getElementById('mix-bs-remaining').textContent = `Bs. ${(remUsd * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ($${remUsd.toFixed(2)})`;
+      }
+
+      document.getElementById('cart-payment-method').addEventListener('change', updateCartUI);
+      document.getElementById('mix-cash').addEventListener('input', updateCartUI);
+      document.getElementById('mix-digital').addEventListener('input', updateCartUI);
+      document.getElementById('cart-is-gift').addEventListener('change', (e) => {
+        document.getElementById('cart-gift-note').classList.toggle('hidden', !e.target.checked);
+      });
+      document.getElementById('btn-copy-gift-link').addEventListener('click', () => {
+        if (!lastCreatedOrders.length) return;
+        const id = lastCreatedOrders[0].order.id;
+        const base = window.location.href.split('#')[0].split('?')[0];
+        copyToClipboard(`${base}#regalo=${id}`, 'Link Cómplice copiado (sin precio)');
+      });
+
+      // 1. PROBADOR DE TAMAÑO REAL 1:1
+      function renderSizeTesterStage() {
+        if (!activeDetailProduct) return;
+        const stage = document.getElementById('size-tester-stage');
+        const label = document.getElementById('size-tester-label');
+        const cat = activeDetailProduct.category;
+        const sz = selectedDetailSize || '40mm';
+        const mmMatch = sz.match(/(\d+(?:\.\d+)?)\s*mm/i);
+        const cmMatch = sz.match(/(\d+(?:\.\d+)?)\s*cm/i);
+
+        if (cat === 'Relojes') {
+          const diamMm = mmMatch ? parseFloat(mmMatch[1]) : 41;
+          const px = Math.round(diamMm * pxPerMm);
+          label.textContent = `Esfera de Reloj: ${diamMm} mm (Escala Real 1:1)`;
+          stage.innerHTML = `
+            <div class="flex flex-col items-center gap-2">
+              <div class="rounded-full border-4 border-amber-400 bg-zinc-900 flex items-center justify-center shadow-lg" style="width:${px}px;height:${px}px;">
+                <span class="text-[10px] font-bold text-amber-200">${diamMm}mm</span>
+              </div>
+              <span class="text-[10px] text-zinc-400">Ancho exacto: ${diamMm} mm</span>
+            </div>`;
+        } else if (cat === 'Cadenas' || cat === 'Joyas') {
+          const thickMm = (activeDetailProduct.name.match(/(\d+)\s*mm/i) ? parseFloat(activeDetailProduct.name.match(/(\d+)\s*mm/i)[1]) : 10);
+          const pxH = Math.max(6, Math.round(thickMm * pxPerMm));
+          const lenCm = cmMatch ? parseFloat(cmMatch[1]) : 55;
+          label.textContent = `Grosor Real del Eslabón: ${thickMm} mm (Largo: ${lenCm} cm)`;
+          stage.innerHTML = `
+            <div class="flex flex-col items-center gap-2 w-full">
+              <div class="rounded-full gold-gradient border border-amber-200 shadow" style="width:${Math.round(60 * pxPerMm)}px;height:${pxH}px;"></div>
+              <span class="text-[10px] text-zinc-400">Grosor real: ${thickMm} mm</span>
+            </div>`;
+        } else {
+          const widthMm = 140;
+          const pxW = Math.round(widthMm * pxPerMm);
+          label.textContent = `Ancho frontal estimado: ${widthMm} mm (Escala 1:1)`;
+          stage.innerHTML = `
+            <div class="flex items-center justify-center gap-3">
+              <div class="rounded-2xl border-2 border-amber-400 bg-zinc-900" style="width:${Math.round(pxW * 0.42)}px;height:${Math.round(48 * pxPerMm)}px;"></div>
+              <div class="w-4 h-1 bg-amber-400"></div>
+              <div class="rounded-2xl border-2 border-amber-400 bg-zinc-900" style="width:${Math.round(pxW * 0.42)}px;height:${Math.round(48 * pxPerMm)}px;"></div>
+            </div>`;
+        }
+      }
+
+      document.getElementById('btn-open-size-tester').addEventListener('click', () => {
+        const slider = document.getElementById('calib-slider');
+        const box = document.getElementById('calib-card-box');
+        const w = Math.round(85.6 * pxPerMm);
+        slider.value = w;
+        box.style.width = `${w}px`;
+        box.style.height = `${Math.round(w * 0.63)}px`;
+        renderSizeTesterStage();
+        document.getElementById('modal-size-tester').classList.remove('hidden');
+      });
+      document.getElementById('calib-slider').addEventListener('input', (e) => {
+        const w = parseInt(e.target.value, 10);
+        const box = document.getElementById('calib-card-box');
+        box.style.width = `${w}px`;
+        box.style.height = `${Math.round(w * 0.63)}px`;
+        pxPerMm = w / 85.6;
+        try { localStorage.setItem('aurelia_px_per_mm', String(pxPerMm)); } catch (_) {}
+        renderSizeTesterStage();
+      });
+      document.getElementById('btn-close-size-tester').addEventListener('click', () => document.getElementById('modal-size-tester').classList.add('hidden'));
+
+      // 2. VIDEO-PRUEBA EN VIVO CON NOMBRE Y FECHA
+      document.getElementById('btn-request-live-video').addEventListener('click', () => {
+        if (!activeDetailProduct) return;
+        const store = getStoreById(activeDetailProduct.storeId);
+        const phone = (store && store.whatsapp ? store.whatsapp : '').replace(/\D/g, '');
+        const buyerName = (document.getElementById('bp-name') && document.getElementById('bp-name').value.trim()) || 'un cliente';
+        const today = new Date().toLocaleDateString('es-VE');
+        const txt = encodeURIComponent(`Hola *${store.name}*, soy *${buyerName}*. Por seguridad antifraude, ¿me podrías enviar un video corto de 5 segundos mostrando físicamente la pieza *${activeDetailProduct.name}* diciendo mi nombre y la fecha de hoy (${today})?`);
+        window.open(phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank', 'noopener,noreferrer');
+      });
+
+      // 3. MODO REVENDEDOR
+      function updateResellerPrice() {
+        if (!activeDetailProduct) return 0;
+        const m = parseFloat(document.getElementById('reseller-margin').value) || 0;
+        const finalUsd = activeDetailProduct.price * (1 + m / 100);
+        const store = getStoreById(activeDetailProduct.storeId);
+        document.getElementById('reseller-final-price').textContent = formatPrice(finalUsd, store);
+        return finalUsd;
+      }
+      document.getElementById('btn-open-reseller').addEventListener('click', () => {
+        if (!activeDetailProduct) return;
+        updateResellerPrice();
+        document.getElementById('modal-reseller').classList.remove('hidden');
+      });
+      document.getElementById('reseller-margin').addEventListener('input', updateResellerPrice);
+      document.getElementById('btn-close-reseller').addEventListener('click', () => document.getElementById('modal-reseller').classList.add('hidden'));
+      document.getElementById('btn-reseller-copy-text').addEventListener('click', () => {
+        if (!activeDetailProduct) return;
+        const brand = document.getElementById('reseller-brand').value.trim() || 'Catálogo Exclusivo';
+        const wa = document.getElementById('reseller-wa').value.trim();
+        const finalUsd = updateResellerPrice();
+        const store = getStoreById(activeDetailProduct.storeId);
+        const txt = `✨ *${brand}* presenta:
+*${activeDetailProduct.name}*
+💎 Precio: ${formatPrice(finalUsd, store)}
+📏 Tallas: ${(activeDetailProduct.sizes || ['Única']).join(', ')}
+${wa ? `📲 Pedidos al WhatsApp: ${wa}` : ''}`;
+        copyToClipboard(txt, 'Texto limpio de revendedor copiado');
+      });
+      document.getElementById('btn-reseller-download-img').addEventListener('click', () => {
+        if (!activeDetailProduct) return;
+        const brand = document.getElementById('reseller-brand').value.trim() || 'Catálogo Exclusivo';
+        const wa = document.getElementById('reseller-wa').value.trim();
+        const finalUsd = updateResellerPrice();
+        const store = getStoreById(activeDetailProduct.storeId);
+        const canvas = document.createElement('canvas');
+        canvas.width = 800; canvas.height = 1000;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#090b10'; ctx.fillRect(0, 0, 800, 1000);
+        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, 752, 952);
+        const drawText = () => {
+          ctx.fillStyle = '#f3d98b'; ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'center';
+          ctx.fillText(brand.slice(0, 28), 400, 90);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px Inter, sans-serif';
+          ctx.fillText(activeDetailProduct.name.slice(0, 36), 400, 790);
+          ctx.fillStyle = '#d4af37'; ctx.font = 'bold 48px Inter, sans-serif';
+          ctx.fillText(formatPrice(finalUsd, store), 400, 860);
+          if (wa) { ctx.fillStyle = '#34d399'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.fillText(`WhatsApp: ${wa}`, 400, 920); }
+          const a = document.createElement('a'); a.download = `revendedor-${activeDetailProduct.id}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+          showToast('Imagen limpia descargada para tus estados', 'success');
+        };
+        const photo = (activeDetailProduct.photos && activeDetailProduct.photos[0]) || '';
+        if (photo) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => { ctx.drawImage(img, 120, 130, 560, 560); drawText(); };
+          img.onerror = drawText;
+          img.src = photo;
+        } else drawText();
+      });
+
+      // 4. REGALO CÓMPLICE
+      function openGiftReveal(orderId) {
+        const order = appState.orders.find(o => o.id.toUpperCase() === orderId.toUpperCase());
+        if (!order) return;
+        document.getElementById('gift-reveal-note').textContent = order.giftNote ? `"${order.giftNote}"` : '"Alguien especial eligió esta pieza para ti."';
+        document.getElementById('gift-reveal-items').innerHTML = (order.items || []).map(i => `
+          <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
+            <span class="font-bold text-white">${i.qty}x ${escapeHtml(i.name)}</span>
+            <span class="text-amber-300">${escapeHtml(i.sizeName || 'Única')} • ${escapeHtml(i.colorName)}</span>
+          </div>
+        `).join('');
+        document.getElementById('gift-confirm-form').onsubmit = (e) => {
+          e.preventDefault();
+          const sz = document.getElementById('gift-pref-size').value.trim();
+          const cl = document.getElementById('gift-pref-color').value.trim();
+          const adr = document.getElementById('gift-pref-address').value.trim();
+          order.customerAddress = adr;
+          order.customerNotes = `${order.customerNotes || ''} [Regalo confirmado por destinatario: Talla ${sz || 'Igual'}, Color ${cl || 'Igual'}]`.trim();
+          order.status = 'Confirmado';
+          saveState();
+          document.getElementById('modal-gift-reveal').classList.add('hidden');
+          showToast('¡Regalo confirmado! El vendedor recibió tus preferencias.', 'success');
+        };
+        document.getElementById('modal-gift-reveal').classList.remove('hidden');
+      }
+      document.getElementById('btn-close-gift-reveal').addEventListener('click', () => document.getElementById('modal-gift-reveal').classList.add('hidden'));
+
+      // 5. PERFIL VERIFICADO DE COMPRADOR + GPS
+      let buyerGpsCoords = null;
+      function loadBuyerProfile() {
+        try {
+          const raw = localStorage.getItem('aurelia_buyer_profile');
+          if (!raw) return;
+          const bp = JSON.parse(raw);
+          if (bp.name) { document.getElementById('bp-name').value = bp.name; document.getElementById('cust-name').value = bp.name; }
+          if (bp.id) document.getElementById('bp-id').value = bp.id;
+          if (bp.phone) { document.getElementById('bp-phone').value = bp.phone; document.getElementById('cust-phone').value = bp.phone; }
+          if (bp.address) { document.getElementById('bp-address').value = bp.address; document.getElementById('cust-address').value = bp.address; }
+          if (bp.gps) { buyerGpsCoords = bp.gps; document.getElementById('bp-gps-label').textContent = `GPS Guardado (${bp.gps.lat.toFixed(4)}, ${bp.gps.lng.toFixed(4)}) ✓`; }
+        } catch (_) {}
+      }
+      document.getElementById('btn-open-buyer-profile').addEventListener('click', () => { loadBuyerProfile(); document.getElementById('modal-buyer-profile').classList.remove('hidden'); });
+      document.getElementById('btn-close-buyer-profile').addEventListener('click', () => document.getElementById('modal-buyer-profile').classList.add('hidden'));
+      document.getElementById('btn-bp-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('Tu navegador no soporta GPS.', 'error'); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            buyerGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById('bp-gps-label').textContent = `GPS Guardado (${buyerGpsCoords.lat.toFixed(4)}, ${buyerGpsCoords.lng.toFixed(4)}) ✓`;
+            showToast('Ubicación GPS guardada', 'success');
+          },
+          () => showToast('Activa el permiso de ubicación en tu navegador.', 'error')
+        );
+      });
+      document.getElementById('buyer-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bp = {
+          name: document.getElementById('bp-name').value.trim(),
+          id: document.getElementById('bp-id').value.trim(),
+          phone: document.getElementById('bp-phone').value.trim(),
+          address: document.getElementById('bp-address').value.trim(),
+          gps: buyerGpsCoords
+        };
+        try { localStorage.setItem('aurelia_buyer_profile', JSON.stringify(bp)); } catch (_) {}
+        document.getElementById('cust-name').value = bp.name;
+        document.getElementById('cust-phone').value = bp.phone;
+        document.getElementById('cust-address').value = bp.gps ? `${bp.address} (GPS: ${bp.gps.lat.toFixed(5)}, ${bp.gps.lng.toFixed(5)})` : bp.address;
+        document.getElementById('modal-buyer-profile').classList.add('hidden');
+        showToast('Perfil de comprador verificado y listo para compras rápidas', 'success');
+      });
+
+      // 6. REPORTAR TIENDA, BLACKLIST Y EXPEDIENTE LEGAL
+      function openReportModal(storeId, orderId = '') {
+        const st = getStoreById(storeId);
+        if (!st) return;
+        reportTargetStoreId = st.id;
+        document.getElementById('report-store-name').textContent = st.name;
+        document.getElementById('report-legal-dossier').classList.add('hidden');
+        document.getElementById('report-details').value = orderId ? `Disputa sobre pedido ${orderId}: ` : '';
+        document.getElementById('modal-report-store').classList.remove('hidden');
+      }
+      document.getElementById('btn-report-store-hero').addEventListener('click', () => { if (activeStoreId) openReportModal(activeStoreId); });
+      document.getElementById('btn-report-store-detail').addEventListener('click', () => { if (activeDetailProduct) openReportModal(activeDetailProduct.storeId); });
+      document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('modal-report-store').classList.add('hidden'));
+      document.getElementById('btn-copy-legal-dossier').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('report-legal-text').textContent, 'Expediente de denuncia copiado');
+      });
+      document.getElementById('report-store-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const st = getStoreById(reportTargetStoreId);
+        if (!st) return;
+        if (!Array.isArray(st.reports)) st.reports = [];
+        const reason = document.getElementById('report-reason').value;
+        const details = document.getElementById('report-details').value.trim();
+        st.reports.push({ reason, details, date: new Date().toISOString() });
+        if (st.reports.length >= 3) {
+          st.suspended = true;
+          if (!appState.fraudBlacklist) appState.fraudBlacklist = { idNumbers: [], emails: [], whatsapps: [] };
+          if (st.kyc && st.kyc.idNumber && !appState.fraudBlacklist.idNumbers.includes(st.kyc.idNumber.toUpperCase())) appState.fraudBlacklist.idNumbers.push(st.kyc.idNumber.toUpperCase());
+          if (st.ownerEmail && !appState.fraudBlacklist.emails.includes(st.ownerEmail.toLowerCase())) appState.fraudBlacklist.emails.push(st.ownerEmail.toLowerCase());
+          if (st.whatsapp && !appState.fraudBlacklist.whatsapps.includes(st.whatsapp)) appState.fraudBlacklist.whatsapps.push(st.whatsapp);
+          showToast(`Cuenta "${st.name}" suspendida y bloqueada en lista negra antifraude (3 reportes).`, 'error');
+        } else {
+          showToast(`Reporte registrado (${st.reports.length}/3). Expediente de denuncia generado.`, 'info');
+        }
+        const k = st.kyc || {};
+        const gpsStr = k.gps ? `${k.gps.lat}, ${k.gps.lng}` : 'No registrado';
+        document.getElementById('report-legal-text').textContent = [
+          `EXPEDIENTE ANTIFRAUDE - AURELIA MARKET`,
+          `Fecha/Hora: ${new Date().toLocaleString('es-VE')}`,
+          `Cuenta/Tienda: ${st.name} (${st.sellerType === 'independent' ? 'Vendedor Independiente' : 'Tienda Física'})`,
+          `Titular KYC: ${k.fullName || 'No registrado'} | Cédula/RIF: ${k.idNumber || 'No registrado'}`,
+          `WhatsApp: +${st.whatsapp || ''} | Correo: ${st.ownerEmail || ''}`,
+          `Dirección: ${k.address || 'No registrada'} | GPS: ${gpsStr}`,
+          `Motivo: ${reason}`,
+          `Detalle: ${details}`,
+          `Estado cuenta: ${st.suspended ? 'SUSPENDIDA Y BLOQUEADA' : 'BAJO INVESTIGACIÓN (' + st.reports.length + '/3)'}`
+        ].join('\n');
+        document.getElementById('report-legal-dossier').classList.remove('hidden');
+        saveState();
+        if (st.suspended) openMarketplace();
+      });
+      document.getElementById('btn-update-store-gps').addEventListener('click', () => {
+        const store = getLoggedStore(); if (!store || !navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!store.kyc) store.kyc = { status: 'Verificado KYC' };
+            store.kyc.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            saveState(); fillSettingsForm(store);
+            showToast('Ubicación GPS del local actualizada', 'success');
+          },
+          () => showToast('No se pudo obtener el GPS.', 'error')
+        );
+      });
+
+      // 7. COMBINA TU SET (OUTFIT BUILDER)
+      function toggleComboProduct(pid) {
+        if (comboProductIds.includes(pid)) comboProductIds = comboProductIds.filter(x => x !== pid);
+        else if (comboProductIds.length < 3) comboProductIds.push(pid);
+        else { showToast('Máximo 3 piezas en el tablero de combinación.', 'info'); return; }
+        const bar = document.getElementById('btn-open-combo-bar');
+        document.getElementById('combo-count-badge').textContent = comboProductIds.length;
+        bar.classList.toggle('hidden', comboProductIds.length === 0);
+        renderProductsGrid();
+      }
+      function renderComboModal() {
+        const stage = document.getElementById('combo-stage');
+        stage.className = `p-4 rounded-2xl border border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3 min-h-[180px] ${comboLightBg ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-950 text-white'}`;
+        let sum = 0;
+        const prods = comboProductIds.map(id => appState.products.find(p => p.id === id)).filter(Boolean);
+        stage.innerHTML = prods.map(p => {
+          sum += p.price;
+          const img = (p.photos && p.photos[0]) || '';
+          return `
+            <div class="p-3 rounded-xl border ${comboLightBg ? 'bg-white border-zinc-300' : 'bg-zinc-900 border-zinc-800'} flex flex-col items-center text-center gap-2">
+              <div class="w-28 h-28 rounded-xl overflow-hidden bg-zinc-800">${img ? `<img src="${escapeHtml(img)}" class="w-full h-full object-cover" />` : ''}</div>
+              <p class="text-xs font-bold line-clamp-2">${escapeHtml(p.name)}</p>
+              <p class="text-xs font-extrabold text-amber-500">$${p.price.toFixed(2)}</p>
+            </div>`;
+        }).join('');
+        const finalCombo = prods.length >= 2 ? sum * 0.95 : sum;
+        document.getElementById('combo-total-price').textContent = prods.length >= 2 ? `$${finalCombo.toFixed(2)} (antes $${sum.toFixed(2)})` : `$${sum.toFixed(2)}`;
+      }
+      document.getElementById('btn-open-combo-bar').addEventListener('click', () => { renderComboModal(); document.getElementById('modal-combo-builder').classList.remove('hidden'); });
+      document.getElementById('btn-close-combo').addEventListener('click', () => document.getElementById('modal-combo-builder').classList.add('hidden'));
+      document.getElementById('btn-combo-bg-toggle').addEventListener('click', () => { comboLightBg = !comboLightBg; renderComboModal(); });
+      document.getElementById('btn-clear-combo').addEventListener('click', () => {
+        comboProductIds = [];
+        document.getElementById('btn-open-combo-bar').classList.add('hidden');
+        document.getElementById('modal-combo-builder').classList.add('hidden');
+        renderProductsGrid();
+      });
+      document.getElementById('btn-add-combo-cart').addEventListener('click', () => {
+        comboProductIds.forEach(pid => addToCart(pid, 1));
+        document.getElementById('modal-combo-builder').classList.add('hidden');
+      });
+
+      // 8. PUBLICIDAD ECONÓMICA Y PORTAL DE REPARTIDOR
+      function syncPromoProductSelect(store) {
+        const sel = document.getElementById('promo-product-select');
+        if (!sel || !store) return;
+        const myProds = appState.products.filter(p => p.storeId === store.id);
+        sel.innerHTML = myProds.length
+          ? myProds.map(p => `<option value="${p.id}">${escapeHtml(p.name)} ($${p.price.toFixed(2)}) ${p.isPromoted ? '✓ Impulsado' : ''}</option>`).join('')
+          : `<option value="">Publica un producto primero</option>`;
+      }
+      const promoForm = document.getElementById('promo-boost-form');
+      if (promoForm) {
+        promoForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pid = document.getElementById('promo-product-select').value;
+          const plan = document.getElementById('promo-plan-select').value;
+          const prod = appState.products.find(p => p.id === pid);
+          if (!prod) { showToast('Selecciona un producto válido.', 'error'); return; }
+          const ref = document.getElementById('promo-pay-ref').value.trim();
+          prod.isPromoted = true;
+          prod.promoPlan = plan;
+          prod.promoPayRef = ref;
+          document.getElementById('promo-pay-ref').value = '';
+          saveState(); renderProductsGrid(); renderOwnerSection();
+          showToast(`¡"${prod.name}" activado con rotación prioritaria (${plan})!`, 'success');
+        });
+      }
+
+      let activeDriverOrderId = null;
+      function openDriverModal(orderId) {
+        const ord = appState.orders.find(o => o.id === orderId);
+        if (!ord) { showToast('Pedido no encontrado.', 'error'); return; }
+        activeDriverOrderId = ord.id;
+        document.getElementById('driver-order-info').innerHTML = `
+          <p><strong class="text-amber-300">Pedido:</strong> ${escapeHtml(ord.id)} • <strong>Tienda:</strong> ${escapeHtml(ord.storeName)}</p>
+          <p><strong>Cliente:</strong> ${escapeHtml(ord.customerName)} (${escapeHtml(ord.customerPhone)})</p>
+          <p><strong>Dirección:</strong> ${escapeHtml(ord.customerAddress)}</p>
+          <p><strong>Estado custodia:</strong> <span class="text-emerald-300 font-bold">${escapeHtml(ord.escrowStatus || 'En Custodia')}</span></p>
+        `;
+        const att = ord.pinAttempts || 0;
+        document.getElementById('driver-attempts-msg').textContent = ord.pinLocked
+          ? '⛔ Pedido bloqueado por 3 intentos fallidos. Requiere revisión manual.'
+          : `Intentos usados: ${att}/3.`;
+        document.getElementById('driver-code-input').value = '';
+        document.getElementById('modal-delivery-driver').classList.remove('hidden');
+        refreshIcons();
+      }
+      document.getElementById('btn-close-driver').addEventListener('click', () => document.getElementById('modal-delivery-driver').classList.add('hidden'));
+      document.getElementById('owner-orders-list').addEventListener('click', (e) => {
+        const dl = e.target.closest('[data-driver-link]');
+        const od = e.target.closest('[data-open-driver]');
+        if (dl) {
+          const id = dl.getAttribute('data-driver-link');
+          const base = window.location.href.split('#')[0].split('?')[0];
+          copyToClipboard(`${base}#delivery=${id}`, `Enlace de repartidor para ${id} copiado`);
+        } else if (od) {
+          openDriverModal(od.getAttribute('data-open-driver'));
+        }
+      });
+      document.getElementById('driver-confirm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ord = appState.orders.find(o => o.id === activeDriverOrderId);
+        if (!ord) return;
+        if (ord.pinLocked) { showToast('Este pedido está congelado por 3 intentos fallidos.', 'error'); return; }
+        const entered = document.getElementById('driver-code-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const expected = (ord.deliveryPin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (entered === expected && expected.length >= 4) {
+          ord.status = 'Entregado';
+          ord.escrowStatus = 'Liberado (Código Verificado)';
+          saveState();
+          document.getElementById('modal-delivery-driver').classList.add('hidden');
+          showToast(`Entrega confirmada para ${ord.id}. Pago liberado.`, 'success');
+          if (getLoggedStore()) renderOwnerSection();
+        } else {
+          ord.pinAttempts = (ord.pinAttempts || 0) + 1;
+          if (ord.pinAttempts >= 3) {
+            ord.pinLocked = true;
+            ord.escrowStatus = 'CONGELADO (3 INTENTOS FALLIDOS)';
+            document.getElementById('driver-attempts-msg').textContent = '⛔ Pedido bloqueado por 3 intentos fallidos.';
+            showToast('Código incorrecto 3 veces. Pedido congelado por seguridad.', 'error');
+          } else {
+            document.getElementById('driver-attempts-msg').textContent = `Código incorrecto. Intentos usados: ${ord.pinAttempts}/3.`;
+            showToast(`Código incorrecto (${ord.pinAttempts}/3).`, 'error');
+          }
+          saveState();
+        }
+      });
+
+      loadBuyerProfile();
+      if (giftOrderIdFilter) openGiftReveal(giftOrderIdFilter);
+      if (window.location.hash.startsWith('#delivery=')) {
+        const dId = window.location.hash.replace('#delivery=', '').trim();
+        if (dId) openDriverModal(dId);
+      }
+      if (getLoggedStore()) syncPromoProductSelect(getLoggedStore());
       if (isReadOnlyClientLink) document.getElementById('mode-switcher-bar').classList.add('hidden');
       syncHeaderAndHero(); renderStoresStrip(); renderCategories(); renderProductsGrid(); updateCartUI(); refreshIcons();
       if (trackingOrderIdFilter) {
